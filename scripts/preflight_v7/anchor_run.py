@@ -193,6 +193,18 @@ def main() -> None:
     mb = months_up(base)
     by_year = (mb > 0).groupby(level=0).agg(["sum", "count"])
     checks["补充_全拿美股自己赚钱月份过半的年份"] = f"{int((by_year['sum'] * 2 > by_year['count']).sum())}/{len(by_year)}"
+    is_us_c = contrib_a.index.isin(m.us)
+    counts = pd.Series([c for p in log_a.picks for c in p]).value_counts()
+    checks["补充_A每个候选对超额的贡献（累计点）"] = {
+        "合计": round(float(contrib_a.sum()), 1), "美股候选合计": round(float(contrib_a[is_us_c].sum()), 1),
+        "A股候选合计": round(float(contrib_a[~is_us_c].sum()), 1),
+        "最多的5个": {c: [int(counts[c]), round(float(v), 1)] for c, v in contrib_a.head(5).items()},
+        "最少的5个": {c: [int(counts[c]), round(float(v), 1)] for c, v in contrib_a.tail(5).items()}}
+    # 诊断，不是可以实现的收益：假如指数池里的候选 2016 年起都买得到（指数口径，下一个交易日收盘成交）
+    mi_all = an.index_market(panels, lines, start="2005-01-01", end=cm.END)
+    base_i = mi_all.close[an.BASE].pct_change().loc[FIRST_SIGNAL:].iloc[1:]
+    checks["补充_诊断_假如候选都买得到（指数口径2016–2026，不可实现）_每年多%"] = {
+        "A": round(cm.ann(a_ret(mi_all, FIRST_SIGNAL)) - cm.ann(base_i), 2), "B": round(cm.ann(b_ret(mi_all, FIRST_SIGNAL)) - cm.ann(base_i), 2)}
     sat_eq, sat_tr = an.run_satellite(m, FIRST_SIGNAL)
     held_days = sat_tr.days.mul(sat_tr.w).sum() / len(sat_eq)
     checks["补充_B的卫星有多少在场"] = {"卫星里平均有多少在基金上%": round(100 * held_days), "其余在底座%": round(100 * (1 - held_days))}
