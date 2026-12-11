@@ -70,5 +70,24 @@ class Industry(unittest.TestCase):
         self.assertAlmostEqual(frame["策略"].iloc[2], 0.0 - 0.001 * 2.0)
 
 
+class MarketState(unittest.TestCase):
+    def test_state_uses_last_month_end_and_down_months_hold_the_market(self):
+        import industry_state as state
+        months = pd.date_range("2000-01-31", periods=30, freq="ME")
+        market = pd.Series([0.02] * 14 + [-0.10] * 6 + [0.03] * 10, months)
+        up = state.market_state(market)
+        strength = ind.strength(market)
+        self.assertTrue(up.iloc[12])                                   # 第 13 个月用的是第 12 个月月末的读数
+        self.assertEqual(bool(up.iloc[20]), bool(strength.iloc[19] >= 0))
+        self.assertFalse(up.iloc[21])                                  # 连跌 6 个月以后，12−1 是负的
+        frame = pd.DataFrame({"策略": 0.05, "大盘": market}, index=months).iloc[12:]
+        held = state.stay_in_market(frame, up, cost=0.001)
+        down = ~up.reindex(frame.index).astype(bool)
+        flips = down.ne(down.shift(1)) & (np.arange(len(down)) > 0)
+        expected = frame["策略"].where(~down, frame["大盘"]) - flips * 0.002
+        np.testing.assert_allclose(held.values, expected.values)
+        self.assertGreaterEqual(int(flips.sum()), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
