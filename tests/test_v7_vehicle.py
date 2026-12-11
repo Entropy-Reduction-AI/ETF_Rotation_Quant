@@ -51,6 +51,16 @@ class Vehicle(unittest.TestCase):
         # 换过去以后溢价差不再变，两条线只差一次来回成本
         self.assertAlmostEqual(eq.iloc[-1] / fixed.iloc[-1], (1 - 0.0005) ** 2, places=2)
 
+    def test_a_share_split_is_not_read_as_a_premium(self):
+        data = build()
+        # 第 200 天净值先拆成 1/4，第 201 天价格才跟着拆；后复权价格不变
+        data["nav"].iloc[200:, 0] /= 4
+        data["raw"].iloc[201:, 0] /= 4
+        prem, _ = vh.premiums(data)
+        self.assertLess(prem["a"].iloc[195:210].sub(0.03).abs().max(), 0.06)
+        _, log = vh.run_leg(data, ["a", "b", "c"], "a", str(data["cal"][10].date()))
+        self.assertEqual(log[["from", "to"]].values.tolist(), [["a", "b"]])
+
     def test_gap_below_the_threshold_does_not_trade(self):
         data = build()
         _, log = vh.run_leg(data, ["a", "b", "c"], "a", str(data["cal"][10].date()), threshold=0.03)
