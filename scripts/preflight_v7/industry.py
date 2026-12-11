@@ -78,11 +78,13 @@ def run(industries: pd.DataFrame, market: pd.Series, *, top: int = TOP, active: 
         picks = s[ok].nlargest(top).index
         target = pd.Series(0.0, index=names)
         target[picks] = active / top
-        traded = (target - weights).abs().sum()     # 行业一侧的买卖；大盘一侧是它的对手方，各收一次
+        # 买和卖各算一次：各行业的变动，加上大盘那一份的变动
+        traded = float((target - weights).abs().sum() + abs(weights.sum() - target.sum()))
         r_next = R.iloc[i + 1].fillna(0.0)
         gross = float((target * r_next).sum() + (1 - target.sum()) * M.iloc[i + 1])
-        net = gross - 2 * cost * traded
-        rows.append({"month": months[i + 1], "策略": net, "大盘": float(M.iloc[i + 1]), "换手": traded, "挑中": ",".join(picks)})
+        net = gross - cost * traded
+        rows.append({"month": months[i + 1], "策略": net, "大盘": float(M.iloc[i + 1]), "换手": traded,
+                     "在大盘": 1 - float(target.sum()), "挑中": ",".join(picks)})
         weights = target * (1 + r_next) / (1 + gross)   # 月内漂移之后的权重
     return pd.DataFrame(rows).set_index("month")
 
@@ -102,12 +104,12 @@ def summary(frame: pd.DataFrame, start: str | None = None, end: str | None = Non
             "t值": round(float(diff.mean() / diff.std(ddof=1) * len(diff) ** .5), 2),
             "偏离（年化）%": round(float(diff.std(ddof=1) * 12 ** .5 * 100), 2),
             "最深回撤%": round(low(x["策略"]), 1), "大盘最深回撤%": round(low(x["大盘"]), 1),
-            "赢的年份": f"{int((gap > 0).sum())}/{len(gap)}",
+            "赢的年份": f"{int((gap > 0).sum())}/{len(gap)}", "跑赢大盘的月份%": round(float((diff > 0).mean() * 100), 1),
             "逐年差的平均%": round(float(gap.mean()), 2),
             "去掉最好的1、2、3年后逐年差的平均%": [round(float(gap.iloc[k:].mean()), 2) for k in (1, 2, 3)],
             "最差的3年": {int(y): round(float(v), 1) for y, v in gap.iloc[-3:].items()},
-            "每年换手（倍）": round(float(x["换手"].mean() * 12), 2),
-            "留在大盘的比例%": round(float((x["挑中"].str.count(",") + (x["挑中"] != "")).rsub(TOP).clip(lower=0).mean() / TOP * 100), 1)}
+            "每年买卖合计（倍）": round(float(x["换手"].mean() * 12), 2),
+            "留在大盘的比例%": round(float(x["在大盘"].mean() * 100), 1)}
 
 
 def report(frame: pd.DataFrame) -> dict:
@@ -128,6 +130,9 @@ def main() -> None:
     res["只报告：只取最强 1 个"] = report(run(ten, market, top=1))
     res["只报告：49 个行业取最强 15 个"] = report(run(many, market, top=15))
     res["只报告：成本 4 倍"] = report(run(ten, market, cost=4 * COST))
+    res["只报告：成本 10 倍（单边 0.5%，相当于每次换仓多付半个点的溢价）"] = report(run(ten, market, cost=10 * COST))
+    res["补充（结果出来之后加的）：2000 年至今合并"] = {"最强 3 个": summary(full, "2000-01", None),
+                                        "最强 1 个": summary(run(ten, market, top=1), "2000-01", None)}
     picks = full.loc[MAIN[0]:MAIN[1], "挑中"].str.split(",").explode()
     res["主窗口里各行业被挑中的月份占比%"] = {k: round(100 * v / len(full.loc[MAIN[0]:MAIN[1]]), 1) for k, v in picks[picks != ""].value_counts().items()}
     for k, v in res.items():

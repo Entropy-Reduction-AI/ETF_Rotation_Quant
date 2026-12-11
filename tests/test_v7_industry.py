@@ -54,9 +54,20 @@ class Industry(unittest.TestCase):
         frame = ind.run(industries, market, top=3, active=0.6, cost=0.001)
         first = frame.iloc[0]
         self.assertEqual(first["挑中"], "a")                       # 只有 a 强于大盘，另外两份留在大盘
-        self.assertAlmostEqual(first["换手"], 0.2)
-        self.assertAlmostEqual(first["策略"], 0.2 * 0.02 - 2 * 0.001 * 0.2)
-        self.assertAlmostEqual(frame.iloc[1]["换手"], abs(0.2 - 0.2 * 1.02 / (1 + 0.2 * 0.02)))
+        self.assertAlmostEqual(first["换手"], 0.4)                 # 卖 0.2 的大盘，买 0.2 的 a
+        self.assertAlmostEqual(first["在大盘"], 0.8)
+        self.assertAlmostEqual(first["策略"], 0.2 * 0.02 - 0.001 * 0.4)
+        self.assertAlmostEqual(frame.iloc[1]["换手"], 2 * abs(0.2 - 0.2 * 1.02 / (1 + 0.2 * 0.02)))
+
+    def test_switching_between_two_industries_is_charged_once_per_side(self):
+        months = pd.date_range("2000-01-31", periods=15, freq="ME")
+        market = pd.Series(0.0, months)
+        industries = pd.DataFrame({"a": [0.02] * 12 + [-0.9, 0.0, 0.0], "b": [0.01] * 12 + [0.0, 0.0, 0.0]}, months)
+        frame = ind.run(industries, market, top=1, active=1.0, cost=0.001)
+        self.assertEqual(frame["挑中"].tolist()[:2], ["a", "a"])
+        self.assertEqual(frame["挑中"].iloc[2], "b")                # a 跌掉九成之后换到 b
+        self.assertAlmostEqual(frame["换手"].iloc[2], 2.0)          # 卖出全部 a，买入全部 b
+        self.assertAlmostEqual(frame["策略"].iloc[2], 0.0 - 0.001 * 2.0)
 
 
 if __name__ == "__main__":
