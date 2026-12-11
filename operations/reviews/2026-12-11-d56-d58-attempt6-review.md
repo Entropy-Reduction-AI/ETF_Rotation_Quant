@@ -9,7 +9,7 @@
 - Route: review-only
 - Source of truth: `operations/planning/2026-12-11-d56-v7-attempt6-registration.md`、`2026-12-11-d57-market-state-long-history.md`、`2026-12-11-d58-v7-attempt6-round2-registration.md`，以及对应的三份运行记录
 - 复核人：独立子代理，模型 Composer 2.5，只读；复核对象是提交 `1de17756`。它看不到 Orchestrator 和 Owner 的对话，只拿到了 Owner 的原则原话、文件清单和要核对的 11 项
-- 说明：第 1–6 节是复核人的原文，没有改动。第 7 节是 Orchestrator 对每条发现的处理
+- 说明：第 1–6 节是复核人的原文，没有改动。第 7 节是 Orchestrator 对每条发现的处理。复核人在第 6 节写的用时（约 35–40 分钟）是它自己估的，不准：按提交时间，它在 19:33 到 19:45（Asia/Taipei）之间完成
 
 ## 1. 总结论
 
