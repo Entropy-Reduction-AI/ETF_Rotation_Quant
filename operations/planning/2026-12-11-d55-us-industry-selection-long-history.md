@@ -28,7 +28,7 @@
 - 这是预演用的数据，没有进 `data/market.sqlite`。第 6 次尝试如果要用，由 Grok 按 `docs/manual/data-principles.md` 重新下载、核对、登记。
 - 我在登记之前只看过文件的表头和首尾几行，没有算过任何收益。
 
-## 2a. 更正（登记提交之后、运行之前，17:52）
+## 2a. 更正（登记提交之后、运行之前，17:48）
 
 上面“本项目从来没有用过”是错的。提交登记后我在仓库里搜到，v6 预演（D38 的 F1、F2、T5）已经用过 French 的 49 个行业，结果在 `results/v6-preflight/french-ic.csv`、`french-lookback.csv`、`topn-longhist.json`。我是在登记之后、运行之前读到这些数字的，照实列在这里：
 
