@@ -187,5 +187,56 @@ class Rules(unittest.TestCase):
         self.assertGreater(c.iloc[-1], base.iloc[-1])
 
 
+REAL = cm.CACHE / "panels.pkl"
+DB = cm.ROOT / "data" / "market.sqlite"
+
+
+@unittest.skipUnless(REAL.exists() and DB.exists() and DB.stat().st_size > 10 ** 6, "没有行情库或面板缓存")
+class RealDataNoLookahead(unittest.TestCase):
+    """复核人（2026-12-11）指出上面的检查只用构造数据。这里在真实数据上走 tradable_market 这条路：
+    只装到某一天的市场，和装到最后再截取的市场，必须一模一样；两套规则在这一天以前的净值也必须一样。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.panels = cm.load_panels()
+        cls.cut = "2021-06-30"
+        cls.full = an.tradable_market(cls.panels)
+        cls.short = an.tradable_market(cls.panels, end=cls.cut)
+
+    def test_market_tables_built_to_the_cut_equal_the_full_ones(self):
+        for name in ("atr", "close", "open"):
+            short = getattr(self.short, name)
+            np.testing.assert_array_equal(getattr(self.full, name).loc[:self.cut][short.columns].values, short.values)
+        short = self.short.carrier.astype(object).fillna("")
+        full = self.full.carrier.loc[:self.cut][short.columns].astype(object).fillna("")
+        self.assertTrue((full.values == short.values).all())
+        self.assertGreater((short.values != "").sum(), 10000)
+
+    def test_insured_base_built_to_the_cut_equals_the_full_one(self):
+        full = an.tradable_market(self.panels, insurance=True).close[an.BASE].loc[:self.cut]
+        short = an.tradable_market(self.panels, insurance=True, end=self.cut).close[an.BASE]
+        np.testing.assert_array_equal(full.values, short.values)
+
+    def test_both_rules_give_the_same_equity_up_to_the_cut(self):
+        for run in (an.run_a, an.run_satellite):
+            full, _ = run(self.full, "2015-12-31")
+            short, _ = run(self.short, "2015-12-31")
+            np.testing.assert_array_equal(full.loc[:self.cut].values, short.values)
+
+    def test_no_fund_is_bought_before_its_first_bar(self):
+        _, log = an.run_a(self.full, "2015-12-31")
+        first = self.full.close.apply(lambda s: s.first_valid_index())
+        for _, row in log.iterrows():
+            for code in row.carriers:
+                self.assertLessEqual(first[code], row.date)
+        _, trades = an.run_satellite(self.full, "2015-12-31")
+        self.assertTrue((trades.entry > trades.code.map(first)).all())
+
+    def test_two_rulers_always_have_enough_candidates_in_the_judged_window(self):
+        st = an.strength(self.full.signal)
+        ok = (st["slow"].notna() & st["score"].notna()).sum(axis=1).loc["2015-12-31":]
+        self.assertGreaterEqual(int(ok.min()), an.MIN_CANDIDATES)
+
+
 if __name__ == "__main__":
     unittest.main()

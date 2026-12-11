@@ -78,24 +78,24 @@ def sector_tags() -> dict:
     return {name: (market, label) for market in ("us", "a") for name, label in raw[market].items()}
 
 
-def signal_panel(panels: dict) -> tuple[pd.DataFrame, tuple]:
+def signal_panel(panels: dict, end: str = cm.END) -> tuple[pd.DataFrame, tuple]:
     """指数池。美股指数整体晚一个交易日：A 股第 t 天收盘时，能看到的美股收盘是第 t−1 天的。"""
-    a = panels["A"].loc[:cm.END]
-    us = panels["US"].loc[:cm.END].shift(1)
+    a = panels["A"].loc[:end]
+    us = panels["US"].loc[:end].shift(1)
     return pd.concat([a, us], axis=1), tuple(us.columns)
 
 
-def load_funds(codes: list[str]) -> dict:
+def load_funds(codes: list[str], end: str = cm.END) -> dict:
     """基金的后复权开高低收和不复权成交额，对齐到 A 股日历之前的原始形状。"""
     con = sqlite3.connect(cm.ROOT / "data" / "market.sqlite")
     marks = ",".join("?" * len(codes))
     try:
         px = pd.read_sql_query(
             f"select code, date, open, high, low, close from v4_series where kind='backward' and date<=? and code in ({marks})",
-            con, params=[cm.END, *codes])
+            con, params=[end, *codes])
         amt = pd.read_sql_query(
             f"select code, date, amount from bars where adj='raw' and date<=? and code in ({marks})",
-            con, params=[cm.END, *codes])
+            con, params=[end, *codes])
     finally:
         con.close()
     px["date"], amt["date"] = pd.to_datetime(px["date"]), pd.to_datetime(amt["date"])
@@ -211,12 +211,12 @@ def insured(base_open: pd.Series, base_close: pd.Series, bond_open: pd.Series, b
     return pd.Series(lvl_o, idx), pd.Series(lvl_c, idx)
 
 
-def tradable_market(panels: dict, start: str = "2014-02-01", insurance: bool = False) -> Market:
+def tradable_market(panels: dict, start: str = "2014-02-01", insurance: bool = False, end: str = cm.END) -> Market:
     """2016 年起用的市场：标的是基金，收益只来自基金自己的价格。
     start 只是预热的起点（513500 在 2014-01-15 上市），保险的 10 个月均线和一年波动要在 2016 年以前攒够。"""
-    signal, us = signal_panel(panels)
+    signal, us = signal_panel(panels, end)
     codes = sorted({f for v in CARRIERS.values() for f in v} | set(BOND_FUNDS))
-    funds = load_funds(codes)
+    funds = load_funds(codes, end)
     cal = signal.index[signal.index >= start]
     close_raw = funds["close"]
     eligible, median = eligibility(close_raw, funds["amount"].reindex(close_raw.index))
