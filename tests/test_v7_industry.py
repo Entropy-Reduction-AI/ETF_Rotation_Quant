@@ -73,8 +73,8 @@ class Industry(unittest.TestCase):
 class MarketState(unittest.TestCase):
     def test_state_uses_last_month_end_and_down_months_hold_the_market(self):
         import industry_state as state
-        months = pd.date_range("2000-01-31", periods=30, freq="ME")
-        market = pd.Series([0.02] * 14 + [-0.10] * 6 + [0.03] * 10, months)
+        months = pd.date_range("2000-01-31", periods=36, freq="ME")
+        market = pd.Series([0.02] * 14 + [-0.10] * 6 + [0.03] * 16, months)
         up = state.market_state(market)
         strength = ind.strength(market)
         self.assertTrue(up.iloc[12])                                   # 第 13 个月用的是第 12 个月月末的读数
