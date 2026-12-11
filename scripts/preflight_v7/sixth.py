@@ -8,6 +8,10 @@
 
 选人、止损的算法沿用 D53 的 anchor.py。这里新写的只有三处：美股族多出来的 6 个候选的强弱序列、
 分批换仓、卫星只在 A 股候选里选。新写的部分在 tests/test_v7_sixth.py 里和 anchor.py 对过。
+
+第 2 轮（operations/planning/2026-12-11-d58-v7-attempt6-round2-registration.md）加了两个开关，默认都关着，
+关着的时候结果和第 1 轮逐位相同：premium_adjust（强弱里先扣掉比底座多付的溢价）、top="third"（取最强的三分之一）。
+need_rising_base（底座自己在跌就留在底座）只用于只报告的对照，D57 的长历史诊断没有支持把它写进规则。
 """
 
 from __future__ import annotations
@@ -33,6 +37,8 @@ INDEX_LAG, NAV_LAG = 1, 2
 STALE_LIMIT = 10                       # 强弱序列最多沿用 10 个交易日以前的读数
 ACCOUNT = 1_000_000.0                  # 容量对照用：起始 100 万
 CAP_SHARE = 0.10                       # 容量对照用：单笔不超过近 5 日成交额中位数的 10%
+THIRD = "third"                        # 第 2 轮 A 版：取排得了名、买得到的候选里最强的三分之一，至少 1 个
+PREMIUM_STALE = 5                      # 当天没有成交的基金，溢价最多沿用 5 个交易日以前的
 
 # 登记表（config/v3/universe.toml）里跟踪美股指数、v6 附表 A 没有收的 6 个容器。
 # index 是库里的指数代码（美元），nav 是指数断了以后用来接续的基金（最早上市的那只）。
@@ -51,6 +57,8 @@ EXTRA_TAGS = {"NDXTMC": ("us", "信息技术"), "MSCIUSA50": ("us", "")}
 @dataclass
 class Market6(an.Market):
     turnover: pd.DataFrame | None = None     # 日期 × 基金：近 5 日成交额中位数（元），容量对照用
+    premium: pd.DataFrame | None = None      # 日期 × 基金：第 t 天收盘时算得出的溢价（对数），净值晚两天
+    anchors: tuple = an.ANCHOR_FUNDS         # 底座的两只基金
 
 
 # ---------- 数据 ----------
@@ -113,6 +121,31 @@ def extra_signals(inputs: dict, cal: pd.DatetimeIndex) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def load_premium_inputs(codes: list[str], end: str = cm.END) -> dict:
+    """算溢价要用的原始数：基金不复权收盘价和单位净值。"""
+    con = sqlite3.connect(cm.ROOT / "data" / "market.sqlite")
+    marks = ",".join("?" * len(codes))
+    try:
+        px = pd.read_sql_query(f"select code, date, close from bars where adj='raw' and close>0 and date<=? and code in ({marks})",
+                               con, params=[end, *codes])
+        nav = pd.read_sql_query(f"select code, date, unit_nav from fund_nav where unit_nav>0 and date<=? and code in ({marks})",
+                                con, params=[end, *codes])
+    finally:
+        con.close()
+    px["date"], nav["date"] = pd.to_datetime(px["date"]), pd.to_datetime(nav["date"])
+    return {"close": px.pivot(index="date", columns="code", values="close"),
+            "nav": nav.pivot(index="date", columns="code", values="unit_nav")}
+
+
+def stale_premium(close: pd.DataFrame, nav: pd.DataFrame, cal: pd.DatetimeIndex) -> pd.DataFrame:
+    """第 t 天收盘时算得出的溢价（对数）：第 t 天收盘价 ÷ 第 t−2 个交易日及以前最近一次公布的单位净值。
+    价格和净值都先还原份额拆分。没有净值的基金没有读数；当天没成交的最多沿用 PREMIUM_STALE 天以前的。"""
+    codes = [c for c in close.columns if c in nav.columns]
+    price = vh.undo_splits(close[codes]).reindex(cal)
+    value, _ = vh.known_nav(vh.undo_splits(nav[codes]), cal, NAV_LAG)
+    return np.log(price / value[codes]).ffill(limit=PREMIUM_STALE)
+
+
 def assemble(signal: pd.DataFrame, mapping: dict, funds: dict, us: tuple, start: str, tags: dict,
              anchors: tuple = an.ANCHOR_FUNDS) -> Market6:
     """和 anchor.tradable_market 同样的拼法（不带保险），多带一张成交额中位数的表。"""
@@ -127,7 +160,7 @@ def assemble(signal: pd.DataFrame, mapping: dict, funds: dict, us: tuple, start:
     close, open_, atr = close.copy(), open_.copy(), atr.copy()
     close[BASE], open_[BASE], atr[BASE] = base_c, base_o, np.nan
     return Market6(close=close, open=open_, atr=atr, carrier=carrier, signal=signal, us=us, tags=tags,
-                   turnover=median.reindex(cal))
+                   turnover=median.reindex(cal), anchors=tuple(anchors))
 
 
 def build_market(panels: dict, start: str = "2014-02-01", end: str = cm.END, inputs: dict | None = None) -> Market6:
@@ -137,7 +170,11 @@ def build_market(panels: dict, start: str = "2014-02-01", end: str = cm.END, inp
     signal = pd.concat([signal, extra], axis=1)
     mapping = carriers()
     funds = an.load_funds(sorted({f for v in mapping.values() for f in v}), end)
-    return assemble(signal, mapping, funds, tuple(us) + tuple(EXTRA), start, {**an.sector_tags(), **EXTRA_TAGS})
+    m = assemble(signal, mapping, funds, tuple(us) + tuple(EXTRA), start, {**an.sector_tags(), **EXTRA_TAGS})
+    us_funds = sorted({f for c in m.us for f in mapping.get(c, [])} | set(an.ANCHOR_FUNDS))
+    raw = load_premium_inputs(us_funds, end)
+    m.premium = stale_premium(raw["close"], raw["nav"], m.dates)
+    return m
 
 
 def us_cols(m: an.Market) -> list[str]:
@@ -163,12 +200,42 @@ def capped(target: dict, room: dict, value: float, cap: float, account: float = 
     return out
 
 
-def run_sleeve(m: an.Market, start: str, *, top: int, cols: list[str], phase="end", use_hurdle: bool = True,
+def less_premium(row: pd.Series, carriers_: pd.Series, premium_row: pd.Series, anchors: tuple = an.ANCHOR_FUNDS) -> pd.Series:
+    """强弱里扣掉多付的溢价：候选当天要买的那只基金的溢价，减去底座两只基金溢价的平均。
+    都是对数，和 12−1 同一个单位。算不出溢价的候选没有读数（当天不选）。"""
+    anchor = float(np.mean([premium_row.get(f, np.nan) for f in anchors]))
+    out = row.copy()
+    for cand in row.index:
+        code = carriers_.get(cand)
+        if isinstance(code, str):
+            out[cand] = row[cand] - (premium_row.get(code, np.nan) - anchor)
+    return out
+
+
+def select(m: an.Market, st: dict, day, carriers_: pd.Series, *, top, use_hurdle: bool = True, dedup: bool = True,
+           premium_adjust: bool = False, need_rising_base: bool = False, picker=None) -> tuple[list, int]:
+    """一个信号日选谁。返回（选中的候选、这次一共几个名额）。"""
+    row = st["mom"].loc[day] if day in st["mom"].index else pd.Series(dtype=float)
+    hurdle = st["hurdle_mom"].get(day, np.nan)
+    ready = sum(an.buyable(carriers_, c) for c in row.dropna().index)
+    k = max(1, ready // 3) if top == THIRD else int(top)
+    if premium_adjust and getattr(m, "premium", None) is not None and day in m.premium.index:
+        row = less_premium(row, carriers_, m.premium.loc[day], getattr(m, "anchors", an.ANCHOR_FUNDS))
+    if need_rising_base and not (np.isfinite(hurdle) and hurdle >= 0):
+        return [], k
+    if picker is not None:
+        return picker(day, carriers_, k, row, hurdle), k
+    return an.pick_a(row, hurdle, carriers_, m.tags, top=k, use_hurdle=use_hurdle, dedup=dedup), k
+
+
+def run_sleeve(m: an.Market, start: str, *, top, cols: list[str], phase="end", use_hurdle: bool = True,
                dedup: bool = True, extra_lag: int = 0, cost: float = cm.COST, cap: float | None = None,
-               account: float = ACCOUNT, picker=None, skip: tuple = ()) -> tuple[pd.Series, pd.DataFrame]:
+               account: float = ACCOUNT, picker=None, skip: tuple = (), premium_adjust: bool = False,
+               need_rising_base: bool = False) -> tuple[pd.Series, pd.DataFrame]:
     """每月一次：cols 里比底座强、买得到的候选，按 12−1 取前 top 个，各占 1/top；不足的份额留在底座。
     返回（净值、每次换仓的记录）。算法和 anchor.run_a 在 active=1 时相同。
-    cap、account 只用于容量对照；skip 里的候选照样参加排名和门槛的计算，但不买（“去掉某个候选”的对照用）。"""
+    cap、account 只用于容量对照；skip 里的候选照样参加排名和门槛的计算，但不买（“去掉某个候选”的对照用）。
+    premium_adjust、top="third"、need_rising_base 见文件开头。"""
     st = an.strength(m.signal[list(cols)])
     dates = m.dates
     i0 = dates.get_loc(dates[dates >= start][0])
@@ -195,22 +262,18 @@ def run_sleeve(m: an.Market, start: str, *, top: int, cols: list[str], phase="en
             if skip:
                 carriers_ = carriers_.copy()
                 carriers_[[c for c in skip if c in carriers_.index]] = np.nan
-            if picker is not None:
-                picks = picker(day, carriers_)
-            else:
-                row = st["mom"].loc[day] if day in st["mom"].index else pd.Series(dtype=float)
-                picks = an.pick_a(row, st["hurdle_mom"].get(day, np.nan), carriers_, m.tags, top=top,
-                                  use_hurdle=use_hurdle, dedup=dedup)
-            target = {BASE: 1.0 - 1.0 * len(picks) / top}
+            picks, k = select(m, st, day, carriers_, top=top, use_hurdle=use_hurdle, dedup=dedup,
+                              premium_adjust=premium_adjust, need_rising_base=need_rising_base, picker=picker)
+            target = {BASE: 1.0 - 1.0 * len(picks) / k}
             for cand in picks:
                 code = carriers_[cand]
-                target[code] = target.get(code, 0.0) + 1.0 / top
+                target[code] = target.get(code, 0.0) + 1.0 / k
             room = None
             if cap is not None:
                 room = {code: float(m.turnover.at[day, code]) for code in target if code != BASE}
             pending[t + 1 + extra_lag] = (target, room)
-            log.append({"date": day, "picks": picks, "carriers": [carriers_[c] for c in picks]})
-    return pd.Series(equity, dates[i0:]), pd.DataFrame(log, columns=["date", "picks", "carriers"])
+            log.append({"date": day, "picks": picks, "carriers": [carriers_[c] for c in picks], "k": k})
+    return pd.Series(equity, dates[i0:]), pd.DataFrame(log, columns=["date", "picks", "carriers", "k"])
 
 
 def pooled(equities: list[pd.Series]) -> pd.Series:
@@ -218,7 +281,7 @@ def pooled(equities: list[pd.Series]) -> pd.Series:
     return pd.concat([eq / eq.iloc[0] for eq in equities], axis=1).mean(axis=1)
 
 
-def run_core(m: an.Market, start: str, *, top: int, phases=PHASES, share: float = 1.0, **kw) -> tuple[pd.Series, list]:
+def run_core(m: an.Market, start: str, *, top, phases=PHASES, share: float = 1.0, **kw) -> tuple[pd.Series, list]:
     """美股族这一块：钱分成几份，每份在一个月里不同的日子换仓。返回（净值、各份的（净值、记录））。
     share 是这一块占整个账户的比例，只在容量对照里用来算每份钱有多少元。"""
     kw.setdefault("account", ACCOUNT * share / len(phases))
@@ -330,15 +393,15 @@ def returns(nav: pd.Series) -> pd.Series:
     return nav.pct_change().iloc[1:]
 
 
-def run_a(m: an.Market, start: str, **kw) -> tuple[pd.Series, list]:
-    """A 版：全部在美股族，最强 3 个。返回（日收益、各份的记录）。"""
-    nav, runs = run_core(m, start, top=TOP_A, **kw)
+def run_a(m: an.Market, start: str, *, top=TOP_A, **kw) -> tuple[pd.Series, list]:
+    """A 版：全部在美股族。第 1 轮取最强 3 个，第 2 轮取最强的三分之一。返回（日收益、各份的记录）。"""
+    nav, runs = run_core(m, start, top=top, **kw)
     return returns(nav), runs
 
 
 def run_b(m: an.Market, start: str, *, core_kw: dict | None = None, sat_kw: dict | None = None) -> tuple[pd.Series, dict]:
     """B 版：七成在美股族最强的 1 个，三成是 A 股卫星，每月回到七三。返回（日收益、各部分）。"""
-    core, runs = run_core(m, start, top=TOP_B, share=CORE_B, **(core_kw or {}))
+    core, runs = run_core(m, start, **{"top": TOP_B, "share": CORE_B, **(core_kw or {})})
     sat, trades = run_a_share_satellite(m, start, **(sat_kw or {}))
     core_r, sat_r = returns(core), returns(sat)
     return cm.mix([core_r, sat_r], [CORE_B, SATELLITE_B]), {"core": core_r, "satellite": sat_r, "runs": runs, "trades": trades}

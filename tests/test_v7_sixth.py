@@ -29,6 +29,9 @@ def wide(seed: int = 7):
     dates, signal, mapping, funds, us = base.build(seed)
     rng = np.random.default_rng(seed + 1000)
     more = pd.DataFrame({f"A{k}": base._walk(rng, len(dates)) for k in range(12, 18)}, index=dates)
+    # 每只基金一条净值：价格除以一个慢慢变的溢价（0 到 20% 之间），用来检查第 2 轮“扣掉多付的溢价”
+    drift = pd.DataFrame(np.cumsum(rng.normal(0, 0.004, funds["close"].shape), axis=0), index=dates, columns=funds["close"].columns)
+    funds = {**funds, "nav": funds["close"] / (1.10 + 0.10 * np.tanh(drift))}
     return dates, pd.concat([signal, more], axis=1), mapping, funds, us
 
 
@@ -36,7 +39,22 @@ def market6(dates, signal, mapping, funds, us, upto=None) -> sx.Market6:
     if upto is not None:
         signal = signal.iloc[: upto + 1]
         funds = {k: v.iloc[: upto + 1] for k, v in funds.items()}
-    return sx.assemble(signal, mapping, funds, us, str(signal.index[0].date()), TAGS, anchors=("F_SPX", "F_NDX"))
+    m = sx.assemble(signal, mapping, funds, us, str(signal.index[0].date()), TAGS, anchors=("F_SPX", "F_NDX"))
+    if "nav" in funds:
+        m.premium = sx.stale_premium(funds["close"], funds["nav"], m.dates)
+    return m
+
+
+ROUND2_A = {"top": sx.THIRD, "premium_adjust": True}
+ROUND2_CORE = {"premium_adjust": True}
+
+
+def round2_a(m, start):
+    return sx.run_a(m, start, **ROUND2_A)
+
+
+def round2_b(m, start):
+    return sx.run_b(m, start, core_kw=ROUND2_CORE)
 
 
 class MatchesTheFifthAttemptEngine(unittest.TestCase):
@@ -100,12 +118,51 @@ class NoLookahead(unittest.TestCase):
 
         other = market6(dates, bump(signal), mapping, {k: bump(v) for k, v in funds.items()}, us)
         keep = None
-        for run in (sx.run_a, sx.run_b):
+        for run in (sx.run_a, sx.run_b, round2_a, round2_b):
             before, _ = run(self.full, self.start)
             after, _ = run(other, self.start)
             keep = before.index <= dates[self.cut]
             np.testing.assert_array_equal(before[keep].values, after[keep].values)
             self.assertFalse(np.allclose(before[~keep].values, after[~keep].values))
+
+    def test_round_two_rules_are_identical_up_to_the_cut(self):
+        for run in (round2_a, round2_b):
+            full, _ = run(self.full, self.start)
+            short, _ = run(self.short, self.start)
+            np.testing.assert_array_equal(full.iloc[: len(short)].values, short.values)
+        pd.testing.assert_frame_equal(self.full.premium.iloc[: self.cut + 1], self.short.premium)
+        plain, plain_runs = sx.run_a(self.full, self.start, top=sx.THIRD)
+        adjusted, runs = round2_a(self.full, self.start)
+        self.assertFalse(np.allclose(plain.values, adjusted.values))             # 扣溢价确实改变了选择
+        self.assertGreater(sum(len(p) for _, log in runs for p in log.picks), 20)   # 而且不是因为什么都没选
+
+    def test_premium_uses_todays_price_and_the_nav_from_two_sessions_ago(self):
+        cal = pd.bdate_range("2020-01-01", periods=12)
+        close = pd.DataFrame({"f": np.linspace(1.10, 1.21, 12)}, cal)
+        nav = pd.DataFrame({"f": np.linspace(1.00, 1.11, 12)}, cal)
+        prem = sx.stale_premium(close, nav, cal)
+        self.assertTrue(prem["f"].iloc[:2].isna().all())
+        np.testing.assert_allclose(prem["f"].iloc[2:].values, np.log(close["f"].iloc[2:].values / nav["f"].iloc[:-2].values))
+        moved = nav.copy()
+        moved.iloc[8:] *= 2
+        again = sx.stale_premium(close, moved, cal)
+        np.testing.assert_array_equal(again["f"].iloc[:10].values, prem["f"].iloc[:10].values)   # 第 8、9 天收盘时还看不到
+        self.assertNotEqual(again["f"].iloc[10], prem["f"].iloc[10])
+
+    def test_a_share_split_does_not_look_like_a_premium(self):
+        cal = pd.bdate_range("2020-01-01", periods=12)
+        close = pd.DataFrame({"f": [2.2] * 6 + [1.1] * 6}, cal)                  # 价格第 6 天拆成一半
+        nav = pd.DataFrame({"f": [2.0] * 5 + [1.0] * 7}, cal)                    # 净值早一天拆
+        prem = sx.stale_premium(close, nav, cal)
+        np.testing.assert_allclose(prem["f"].iloc[2:].values, np.log(1.1))
+
+    def test_a_fund_that_did_not_trade_keeps_its_last_premium_for_five_sessions(self):
+        cal = pd.bdate_range("2020-01-01", periods=14)
+        close = pd.DataFrame({"f": [1.1] * 4 + [np.nan] * 10}, cal)
+        nav = pd.DataFrame({"f": [1.0] * 14}, cal)
+        prem = sx.stale_premium(close, nav, cal)
+        self.assertTrue(np.isfinite(prem["f"].iloc[3 + sx.PREMIUM_STALE]))
+        self.assertTrue(prem["f"].iloc[4 + sx.PREMIUM_STALE:].isna().all())
 
     def test_nav_is_used_two_sessions_late_and_index_one(self):
         cal = pd.bdate_range("2020-01-01", periods=40)
@@ -186,6 +243,36 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual(sx.capped(target, room, 1.0, 0.10)["f"], 0.5)                    # 一整份 100 万
         self.assertAlmostEqual(sx.capped(target, room, 1.0, 0.10, account=250_000)["f"], 1.0)   # 四分之一份，放得下
 
+    def test_premium_is_taken_out_of_the_strength(self):
+        row = pd.Series({"SPX": 0.10, "NDX": 0.20, "X": 0.50, "Y": 0.30, "Z": 0.40})
+        carriers = pd.Series({"SPX": "F_SPX", "NDX": "F_NDX", "X": "fx", "Y": "fy", "Z": "fz"}, dtype=object)
+        premium = pd.Series({"F_SPX": 0.02, "F_NDX": 0.04, "fx": 0.43, "fy": 0.03})      # 底座平均 0.03；fz 算不出溢价
+        out = sx.less_premium(row, carriers, premium, anchors=("F_SPX", "F_NDX"))
+        self.assertAlmostEqual(out["X"], 0.10)                                         # 强 0.50，多付 0.40
+        self.assertAlmostEqual(out["Y"], 0.30)
+        self.assertAlmostEqual(out["NDX"], 0.19)
+        self.assertTrue(np.isnan(out["Z"]))
+        self.assertEqual(an.pick_a(out, 0.15, carriers, {}, top=1), ["Y"])             # 溢价太高的 X 让位，Z 不选
+        self.assertEqual(an.pick_a(row, 0.15, carriers, {}, top=1), ["X"])
+
+    def test_top_third_counts_candidates_that_can_be_ranked_and_bought(self):
+        day = self.m.dates[500]
+        names = [f"c{i}" for i in range(8)] + ["SPX", "NDX"]
+        st = {"mom": pd.DataFrame([np.linspace(0.9, 0.0, 10)], index=[day], columns=names), "hurdle_mom": pd.Series({day: 0.05})}
+        for buyable, expect in ((10, 3), (6, 2), (5, 1), (2, 1), (0, 1)):
+            carriers = pd.Series({n: ("f" if i < buyable else np.nan) for i, n in enumerate(names)}, dtype=object)
+            picks, k = sx.select(self.m, st, day, carriers, top=sx.THIRD)
+            self.assertEqual(k, expect)
+            self.assertEqual(picks, names[: min(expect, buyable)])
+        self.assertEqual(sx.select(self.m, st, day, carriers, top=3)[1], 3)
+
+    def test_falling_anchor_keeps_the_money_in_the_anchor_only_in_the_control_arm(self):
+        day = self.m.dates[500]
+        st = {"mom": pd.DataFrame([[0.3, -0.1, -0.2]], index=[day], columns=["X", "SPX", "NDX"]), "hurdle_mom": pd.Series({day: -0.15})}
+        carriers = pd.Series({"X": "f", "SPX": "F_SPX", "NDX": "F_NDX"}, dtype=object)
+        self.assertEqual(sx.select(self.m, st, day, carriers, top=1)[0], ["X"])
+        self.assertEqual(sx.select(self.m, st, day, carriers, top=1, need_rising_base=True)[0], [])
+
     def test_b_is_seventy_thirty_rebalanced_monthly(self):
         b, parts = sx.run_b(self.m, self.start)
         expected = sx.cm.mix([parts["core"], parts["satellite"]], [0.7, 0.3])
@@ -206,7 +293,7 @@ class Reporting(unittest.TestCase):
         cls.base = cls.m.close[sx.BASE].pct_change().loc[cls.nav.index].iloc[1:]
 
     def test_target_weights_add_up_and_start_in_the_anchor(self):
-        w = self.rep.weight_panel(self.m, self.runs, 3)
+        w = self.rep.weight_panel(self.m, self.runs)
         np.testing.assert_allclose(w.sum(axis=1).values, 1.0)
         self.assertEqual(w[sx.BASE].iloc[0], 1.0)
         self.assertGreater(1 - w[sx.BASE].mean(), 0.2)
@@ -215,14 +302,14 @@ class Reporting(unittest.TestCase):
         self.assertGreaterEqual(c["纳指和科技类平均占账户%"], 0)
 
     def test_contributions_roughly_explain_the_excess(self):
-        contrib = self.rep.contributions(self.m, self.runs, 3)
+        contrib = self.rep.contributions(self.m, self.runs)
         r = sx.returns(self.nav)
         excess = ((1 + r).prod() - (1 + self.base).prod()) * 100
         self.assertTrue(set(contrib.index) <= set(self.m.us))
         self.assertLess(abs(contrib.sum() - excess), 0.35 * max(abs(excess), 20))      # 不算复利和成本，只要求量级对得上
 
     def test_turnover_days_and_cost_sheet_run(self):
-        traded = self.rep.traded_per_year(self.runs, 3)
+        traded = self.rep.traded_per_year(self.runs)
         self.assertTrue((traded >= 0).all() and traded.sum() > 1)
         self.assertGreater(self.rep.action_days(self.runs, None, 2.0), 1)
         sheet = self.rep.cost_sheet(sx.returns(self.nav), self.base)

@@ -30,57 +30,38 @@ def segments(runs: list):
         stops = list(log.date[1:]) + [eq.index[-1]]
         for (_, row), nxt in zip(log.iterrows(), stops):
             for cand, code in zip(row.picks, row.carriers):
-                yield cand, code, row.date, nxt, len(row.picks)
+                yield cand, code, row.date, nxt, row.k
 
 
-def by_candidate_and_year(m, runs: list, top) -> pd.DataFrame:
+def by_candidate_and_year(m, runs: list) -> pd.DataFrame:
     """每个候选每年对超额的贡献（点，各份钱平均）：基金收益减底座收益，乘权重，记在这一段结束的那一年。"""
     rows, base = [], m.close[sx.BASE]
     for cand, code, a, z, k in segments(runs):
         seg, bseg = m.close[code].loc[a:z], base.loc[a:z]
         if len(seg) > 1 and np.isfinite(seg.iloc[0]):
-            w = 1.0 / (top if isinstance(top, int) else k)
-            rows.append((z.year, cand, w * (seg.iloc[-1] / seg.iloc[0] - bseg.iloc[-1] / bseg.iloc[0]) / len(runs) * 100))
+            rows.append((z.year, cand, (seg.iloc[-1] / seg.iloc[0] - bseg.iloc[-1] / bseg.iloc[0]) / k / len(runs) * 100))
     frame = pd.DataFrame(rows, columns=["year", "cand", "pts"])
     return frame.pivot_table(index="cand", columns="year", values="pts", aggfunc="sum").fillna(0.0)
 
 
-def premium_drift(m, runs: list, top, prem: pd.DataFrame) -> pd.DataFrame:
+def premium_drift(m, runs: list, prem: pd.DataFrame) -> pd.DataFrame:
     """同一张表，只算溢价的涨落：这一段里基金的溢价变了多少，减去底座两只基金的溢价变了多少。"""
     anchor = prem[list(an.ANCHOR_FUNDS)].mean(axis=1)
     rows = []
     for cand, code, a, z, k in segments(runs):
         vals = [prem.at[a, code], prem.at[z, code], anchor[a], anchor[z]]
         if np.isfinite(vals).all():
-            w = 1.0 / (top if isinstance(top, int) else k)
-            rows.append((z.year, cand, w * ((1 + vals[1]) / (1 + vals[0]) - (1 + vals[3]) / (1 + vals[2])) / len(runs) * 100))
+            rows.append((z.year, cand, ((1 + vals[1]) / (1 + vals[0]) - (1 + vals[3]) / (1 + vals[2])) / k / len(runs) * 100))
     frame = pd.DataFrame(rows, columns=["year", "cand", "pts"])
     return frame.pivot_table(index="cand", columns="year", values="pts", aggfunc="sum").fillna(0.0)
 
 
-def ending(m, runs: list, top, prem: pd.DataFrame, share: float, years: float) -> dict:
-    """期末手里的基金比底座多带的溢价；这部分消失时，年化少多少。"""
-    anchor = prem[list(an.ANCHOR_FUNDS)].mean(axis=1)
-    last = m.dates[-1]
-    held = {}
-    for _, log in runs:
-        row = log.iloc[-1]
-        for code in row.carriers:
-            held[code] = held.get(code, 0.0) + 1.0 / (top if isinstance(top, int) else len(row.carriers)) / len(runs)
-    factor = 1.0
-    for code, w in held.items():
-        factor -= share * w * (1 - (1 + anchor[last]) / (1 + prem.at[last, code]))
-    return {"期末持有（占这一块）": {k: round(v, 2) for k, v in held.items()},
-            "期末溢价%": {k: round(float(prem.at[last, k]) * 100, 1) for k in held}, "底座两只基金平均溢价%": round(float(anchor[last]) * 100, 1),
-            "多带的溢价消失时账户少%": round((1 - factor) * 100, 1), "折成每年少（点）": round((factor ** (1 / years) - 1) * 100, 2)}
-
-
-def diagnose(m, label: str, runs: list, top, share: float, r: pd.Series, base: pd.Series) -> dict:
+def diagnose(m, label: str, runs: list, share: float, r: pd.Series, base: pd.Series) -> dict:
     codes = sorted({code for _, code, *_ in segments(runs)} | set(an.ANCHOR_FUNDS))
     prem = run.premium_panel(codes).reindex(m.dates).ffill(limit=5)
-    contrib, drift = by_candidate_and_year(m, runs, top), premium_drift(m, runs, top, prem)
+    contrib, drift = by_candidate_and_year(m, runs), premium_drift(m, runs, prem)
     years = len(base) / cm.TDAYS
-    end = ending(m, runs, top, prem, share, years)
+    end = run.end_premium(m, runs, prem, share, years)
     print(f"\n=== {label}：各候选逐年的贡献（点，按这一块 100% 算）")
     print(contrib.round(1).assign(合计=contrib.sum(axis=1).round(1)).sort_values("合计", ascending=False).to_string())
     print(f"--- 其中溢价涨落的部分：合计 {drift.values.sum():.1f} 点；按年 {drift.sum().round(1).to_dict()}")
@@ -98,10 +79,10 @@ def main() -> None:
     rules = sys.argv[1] if len(sys.argv) > 1 else "round1"
     panels = cm.load_panels()
     m = sx.build_market(panels)
-    j = run.judged(m) if rules == "round1" else run.judged(m, rules)
+    j = run.judged(m, rules)
     out = {"说明": f"{rules} 的事后拆解。溢价是当天收盘价对当天净值，事后口径。",
-           "A": diagnose(m, "A", j["runs_a"], j.get("top_a", sx.TOP_A), 1.0, j["A"], j["base"]),
-           "B 的美股部分": diagnose(m, "B 的美股部分", j["parts"]["runs"], sx.TOP_B, sx.CORE_B, j["B"], j["base"])}
+           "A": diagnose(m, "A", j["runs_a"], 1.0, j["A"], j["base"]),
+           "B 的美股部分": diagnose(m, "B 的美股部分", j["parts"]["runs"], sx.CORE_B, j["B"], j["base"])}
     name = "sixth-diag.json" if rules == "round1" else f"sixth-{rules}-diag.json"
     (cm.OUT / name).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

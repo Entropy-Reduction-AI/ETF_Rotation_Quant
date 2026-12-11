@@ -23,8 +23,8 @@ import sixth as sx  # noqa: E402
 FIRST_SIGNAL = "2015-12-31"
 
 
-def picks_table(m: an.Market, top: int, phase) -> pd.DataFrame:
-    """每个信号日选中的候选（只用强弱和可不可买，不看之后的价格）。"""
+def picks_table(m: an.Market, phase, **rule) -> pd.DataFrame:
+    """每个信号日选中的候选（只用强弱、溢价和可不可买，不看之后的价格）。"""
     st = an.strength(m.signal[sx.us_cols(m)])
     rows = []
     for i in an.signal_days(m.dates, phase):
@@ -32,30 +32,31 @@ def picks_table(m: an.Market, top: int, phase) -> pd.DataFrame:
         if day < pd.Timestamp(FIRST_SIGNAL):
             continue
         carriers = m.carrier.loc[day]
-        picks = an.pick_a(st["mom"].loc[day], st["hurdle_mom"].get(day, np.nan), carriers, m.tags, top=top)
-        rows.append({"date": day, "picks": picks, "carriers": [carriers[c] for c in picks]})
+        picks, k = sx.select(m, st, day, carriers, **rule)
+        rows.append({"date": day, "picks": picks, "carriers": [carriers[c] for c in picks], "k": k})
     return pd.DataFrame(rows)
 
 
-def yearly_turnover(table: pd.DataFrame, top: int) -> pd.Series:
+def yearly_turnover(table: pd.DataFrame) -> pd.Series:
     """相邻两次目标权重之差的绝对值之和（买卖合计，不算月内漂移），按年加总。"""
     prev, rows = {sx.BASE: 1.0}, []
-    for _, row in table.iterrows():
-        target = {sx.BASE: 1.0 - len(row.carriers) / top}
+    for row in table.itertuples():
+        target = {sx.BASE: 1.0 - len(row.carriers) / row.k}
         for code in row.carriers:
-            target[code] = target.get(code, 0.0) + 1.0 / top
-        rows.append((row.date.year, sum(abs(target.get(k, 0.0) - prev.get(k, 0.0)) for k in set(target) | set(prev))))
+            target[code] = target.get(code, 0.0) + 1.0 / row.k
+        rows.append((row.date.year, sum(abs(target.get(c, 0.0) - prev.get(c, 0.0)) for c in set(target) | set(prev))))
         prev = target
     return pd.DataFrame(rows, columns=["year", "traded"]).groupby("year").traded.sum()
 
 
-def main() -> None:
+def main(rules: str = "round1") -> None:
+    import sixth_run as run
     panels = cm.load_panels()
     m = sx.build_market(panels)
     us, a = sx.us_cols(m), sx.a_cols(m)
     st = an.strength(m.signal[us])
     judged = m.dates[m.dates >= FIRST_SIGNAL]
-    res = {"说明": "只数信号和可不可买，没有算任何组合收益。窗口 2015-12-31 → 2026-09-30。"}
+    res = {"说明": f"{rules}。只数信号、溢价和可不可买，没有算任何组合收益。窗口 2015-12-31 → 2026-09-30。"}
 
     buyable = m.carrier[us].reindex(judged).map(lambda x: isinstance(x, str))
     scorable = st["mom"].reindex(judged).notna()
@@ -73,16 +74,21 @@ def main() -> None:
                        "判定窗口里缺读数的天数": int(m.signal[name].reindex(judged).loc[s.index[0]:].isna().sum())}
     res["6 个新候选"] = first
 
-    for label, top in (("A（最强 3 个）", sx.TOP_A), ("B 的美股部分（最强 1 个）", sx.TOP_B)):
-        tables = [picks_table(m, top, phase) for phase in sx.PHASES]
+    years = (judged[-1] - judged[0]).days / 365.25
+    specs = (("A", run.RULES[rules]["a"]), ("B 的美股部分", {"top": sx.TOP_B, **run.RULES[rules]["core"]}))
+    for label, rule in specs:
+        tables = [picks_table(m, phase, **rule) for phase in sx.PHASES]
         every = pd.concat(tables, ignore_index=True)
-        slots = every.picks.explode().dropna()
-        years = (judged[-1] - judged[0]).days / 365.25
-        traded = pd.concat([yearly_turnover(t, top) for t in tables], axis=1).mean(axis=1)
+        money = {}
+        for row in every.itertuples():
+            for cand in row.picks:
+                money[cand] = money.get(cand, 0.0) + 1.0 / row.k
+        traded = pd.concat([yearly_turnover(t) for t in tables], axis=1).mean(axis=1)
         changes = np.mean([sum(set(x) != set(y) for x, y in zip(t.picks, t.picks[1:])) for t in tables]) / years
         res[label] = {
-            "每个名额落到谁头上%": {k: round(100 * v / (len(every) * top), 1) for k, v in slots.value_counts().items()},
-            "空着留在底座的名额%": round(100 * (1 - len(slots) / (len(every) * top)), 1),
+            "钱落到谁头上%": {k: round(100 * v / len(every), 1) for k, v in sorted(money.items(), key=lambda kv: -kv[1])},
+            "留在底座的钱%": round(100 * (1 - sum(money.values()) / len(every)), 1),
+            "每次几个名额（占比%）": {int(k): round(100 * v, 1) for k, v in every.k.value_counts(normalize=True).sort_index().items()},
             "每次选中几个（占比%）": {int(k): round(100 * v, 1) for k, v in every.picks.apply(len).value_counts(normalize=True).sort_index().items()},
             "每年换人次数（每份钱）": round(float(changes), 1),
             "每年买卖合计（倍，四份钱平均）": {int(y): round(float(v), 2) for y, v in traded.items()},
@@ -90,6 +96,12 @@ def main() -> None:
             "按单边 0.5% 算每年成本（点，含溢价和冲击的上限）": round(float(traded.mean() * 0.005 * 100), 2),
             "选中过的基金": sorted(set(every.carriers.explode().dropna())),
         }
+        if rule.get("premium_adjust"):
+            plain = pd.concat([picks_table(m, phase, **{**rule, "premium_adjust": False}) for phase in sx.PHASES], ignore_index=True)
+            moved = [(set(x) - set(y)) for x, y in zip(plain.picks, every.picks)]
+            out = pd.Series([c for s in moved for c in s]).value_counts()
+            res[label]["扣溢价以后"] = {"选择变了的信号日%": round(100 * float(np.mean([bool(s) for s in moved])), 1),
+                                 "被挤掉的候选（次数）": {k: int(v) for k, v in out.items()}}
 
     sat = sx.satellite_strength(m.signal, a)
     a_buyable = m.carrier[a].reindex(judged).map(lambda x: isinstance(x, str))
@@ -100,6 +112,14 @@ def main() -> None:
         "够条件的候选（每次看盘平均个数，按年）": {int(y): round(float(v), 1) for y, v in weekly.sum(axis=1).groupby(weekly.index.year).mean().items()},
         "一个都不够条件的看盘日%": round(100 * float((weekly.sum(axis=1) == 0).mean()), 1)}
 
+    if rules != "round1":
+        prem = m.premium.reindex(judged)
+        anchor = prem[list(m.anchors)].mean(axis=1)
+        extra = prem.sub(anchor, axis=0).drop(columns=list(m.anchors))
+        res["溢价（第 t 天收盘价对晚两天的净值，减底座两只的平均；点）"] = {
+            "各基金在判定窗口里的中位数": {c: round(float(np.expm1(extra[c].median()) * 100), 1) for c in extra if extra[c].notna().sum() > 60},
+            "底座两只基金平均溢价_逐年中位数": {int(y): round(float(np.expm1(v) * 100), 1) for y, v in anchor.groupby(judged.year).median().items()}}
+
     for k, v in res.items():
         print(f"\n=== {k}")
         if isinstance(v, dict):
@@ -107,8 +127,9 @@ def main() -> None:
                 print(f"  {kk}: {json.dumps(vv, ensure_ascii=False)}")
         else:
             print("  " + v)
-    (cm.OUT / "sixth-signals.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    name = "sixth-signals.json" if rules == "round1" else f"sixth-{rules}-signals.json"
+    (cm.OUT / name).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "round1")
