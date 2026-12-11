@@ -117,7 +117,10 @@ def extra_signals(inputs: dict, cal: pd.DatetimeIndex) -> pd.DataFrame:
     out = {}
     for name, spec in EXTRA.items():
         level = spliced_level(inputs["index"].get(name), inputs["nav"].get(name), inputs["fx"])
-        out[name] = known_at_close(level, cal, NAV_LAG if spec["nav"] else INDEX_LAG)
+        if level is None or not len(level):
+            out[name] = pd.Series(np.nan, index=cal)          # 这个候选到这一天为止还没有任何读数
+        else:
+            out[name] = known_at_close(level, cal, NAV_LAG if spec["nav"] else INDEX_LAG)
     return pd.DataFrame(out)
 
 

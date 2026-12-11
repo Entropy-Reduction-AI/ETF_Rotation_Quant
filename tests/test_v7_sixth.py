@@ -279,6 +279,66 @@ class Rules(unittest.TestCase):
         np.testing.assert_array_equal(b.values, expected.values)
 
 
+class ExtraCandidates(unittest.TestCase):
+    def test_a_candidate_with_no_data_yet_is_an_empty_column_not_an_error(self):
+        cal = pd.bdate_range("2020-01-01", periods=30)
+        fx = pd.Series(7.0, cal)
+        empty = pd.Series(dtype=float, index=pd.DatetimeIndex([]))
+        inputs = {"index": {"SPSIOP": pd.Series(np.linspace(100, 129, 30), cal), "NDXTMC": empty}, "nav": {"MSCIUSA50": empty}, "fx": fx}
+        out = sx.extra_signals(inputs, cal)
+        self.assertEqual(list(out.columns), list(sx.EXTRA))
+        self.assertTrue(out["NDXTMC"].isna().all() and out["MSCIUSA50"].isna().all() and out["IXY"].isna().all())
+        self.assertEqual(int(out["SPSIOP"].notna().sum()), 30 - sx.NAV_LAG)
+
+
+DB = Path(__file__).resolve().parents[1] / "data" / "market.sqlite"
+CACHE = Path(__file__).resolve().parents[1] / "outputs" / "v7-preflight" / "panels.pkl"
+
+
+@unittest.skipUnless(DB.exists() and DB.stat().st_size > 10_000_000 and CACHE.exists(), "没有行情库或面板缓存")
+class RealDataNoLookahead(unittest.TestCase):
+    """真实数据上的未来函数检查：从原始数据只读到某一天为止，重新拼市场、重新跑，
+    这一天及以前的日收益必须和读全部数据时逐位相同。两轮的规则都查。运行之后补的。"""
+
+    CUTS = ("2019-12-31", "2023-06-30")
+
+    @classmethod
+    def setUpClass(cls):
+        import sixth_run as run
+        cls.rep = run
+        cls.panels = sx.cm.load_panels()
+        cls.full = sx.build_market(cls.panels)
+        cls.results = {name: run.judged(cls.full, name) for name in ("round1", "round2")}
+
+    def test_rebuilding_the_market_from_data_up_to_a_day_gives_the_same_past(self):
+        for cut in self.CUTS:
+            short = sx.build_market(self.panels, end=cut)
+            self.assertEqual(short.dates[-1], pd.Timestamp(cut))
+            n = len(short.dates)
+            pd.testing.assert_frame_equal(short.signal, self.full.signal.loc[:cut])
+            same = lambda f: f.astype(object).where(f.notna(), "")       # noqa: E731  空值的类型在两边可能不同，只比内容
+            self.assertTrue((same(short.carrier).values == same(self.full.carrier.iloc[:n]).values).all())
+            pd.testing.assert_frame_equal(short.premium, self.full.premium.iloc[:n][short.premium.columns])
+            for name in ("round1", "round2"):
+                again = self.rep.judged(short, name)
+                for version in ("A", "B"):
+                    whole = self.results[name][version].loc[:cut]
+                    np.testing.assert_array_equal(again[version].values, whole.values)
+                    self.assertGreater(len(whole), 900)
+
+    def test_no_fund_is_held_before_its_first_bar(self):
+        first = self.full.close.apply(lambda s: s.first_valid_index())
+        for name in ("round1", "round2"):
+            j = self.results[name]
+            for _, log in j["runs_a"] + j["parts"]["runs"]:
+                for row in log.itertuples():
+                    for code in row.carriers:
+                        self.assertLessEqual(first[code], row.date)
+            trades = j["parts"]["trades"]
+            self.assertTrue((trades.entry.values >= first[trades.code].values).all())
+            self.assertTrue(set(trades.cand) <= set(sx.a_cols(self.full)))
+
+
 class Reporting(unittest.TestCase):
     """运行脚本里只用来描述结果的几个函数，在构造数据上过一遍。"""
 
