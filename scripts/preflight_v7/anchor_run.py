@@ -164,6 +164,38 @@ def main() -> None:
               **{f"去掉 {k} 个": round(cm.ann(a_ret(m, FIRST_SIGNAL, drop=tuple(top_a[:k]))) - cm.ann(base), 2) for k in (1, 2, 3)}},
         "B": {"贡献最大的三个": top_b,
               **{f"去掉 {k} 个": round(cm.ann(b_ret(m, FIRST_SIGNAL, drop=tuple(top_b[:k]))) - cm.ann(base), 2) for k in (1, 2, 3)}}}
+    # ---- 补充报告（不是新规则）：保险单独值多少；2006 年接到 2026 年的全程 ----
+    base_ins = m_ins.close[an.BASE].pct_change().loc[FIRST_SIGNAL:].iloc[1:]
+    checks["补充_上了保险的全拿美股（可交易池2016–2026）"] = {"年化%": round(cm.ann(base_ins), 2), "每年多%": round(cm.ann(base_ins) - cm.ann(base), 2),
+                                             "最深回撤%": round(cm.floor_wan(base_ins) - 100, 1), "全拿美股最深回撤%": round(cm.floor_wan(base) - 100, 1)}
+    whole = {}
+    for label, ins, post in (("A", False, ra), ("B", False, rb), ("A 带保险", True, ra_ins), ("B 带保险", True, rb_ins)):
+        mi = an.index_market(panels, lines, insurance=ins)
+        pre = (a_ret if label.startswith("A") else b_ret)(mi, DESIGN_SIGNAL)
+        chain = pd.concat([pre, post])
+        whole[label] = {"年化%": round(cm.ann(chain), 2), "100万最低剩（万）": round(cm.floor_wan(chain), 1), "100万到期末（万）": round(100 * (1 + chain).prod())}
+    plain_pre = an.index_market(panels, lines).close[an.BASE].pct_change().loc[DESIGN_SIGNAL:].iloc[1:]
+    chain = pd.concat([plain_pre, base])
+    whole["全拿美股"] = {"年化%": round(cm.ann(chain), 2), "100万最低剩（万）": round(cm.floor_wan(chain), 1), "100万到期末（万）": round(100 * (1 + chain).prod())}
+    checks["补充_全程2006–2026（2016年前指数池，之后可交易池）"] = whole
+    st = an.strength(m.signal)
+    rng2 = np.random.default_rng(SEED + 1)
+
+    def above_hurdle_picker(day, carriers):
+        row, h = st["mom"].loc[day].dropna(), st["hurdle_mom"].get(day, np.nan)
+        pool = [c for c in row.index if an.buyable(carriers, c) and np.isfinite(h) and row[c] > h]
+        return list(rng2.choice(pool, size=min(an.TOP_N, len(pool)), replace=False)) if pool else []
+
+    rand_h = np.array([cm.ann(a_ret(m, FIRST_SIGNAL, picker=above_hurdle_picker)) for _ in range(RANDOM_DRAWS)])
+    checks["补充_A在过了门槛的候选里随机挑3个"] = {"实际年化%": round(cm.ann(ra), 2), "随机中位%": round(float(np.median(rand_h)), 2),
+                                    "随机5%–95%": [round(float(np.percentile(rand_h, q)), 2) for q in (5, 95)],
+                                    "实际排在随机的百分位": round(100 * float((rand_h < cm.ann(ra)).mean()))}
+    mb = months_up(base)
+    by_year = (mb > 0).groupby(level=0).agg(["sum", "count"])
+    checks["补充_全拿美股自己赚钱月份过半的年份"] = f"{int((by_year['sum'] * 2 > by_year['count']).sum())}/{len(by_year)}"
+    sat_eq, sat_tr = an.run_satellite(m, FIRST_SIGNAL)
+    held_days = sat_tr.days.mul(sat_tr.w).sum() / len(sat_eq)
+    checks["补充_B的卫星有多少在场"] = {"卫星里平均有多少在基金上%": round(100 * held_days), "其余在底座%": round(100 * (1 - held_days))}
     res["只报告的检验"] = checks
     for k, v in checks.items():
         show(k, v)
@@ -184,7 +216,7 @@ def main() -> None:
     monthly_nav = pd.DataFrame({**{k: (1 + v).cumprod() for k, v in runs.items()}, "全拿美股（可交易）": (1 + base).cumprod()}).resample("ME").last()
     monthly_nav.round(4).to_csv(cm.OUT / "anchor-nav-monthly.csv", encoding="utf-8")
     log_a.assign(picks=log_a.picks.map("|".join), carriers=log_a.carriers.map("|".join)).to_csv(cm.OUT / "anchor-a-picks.csv", index=False, encoding="utf-8")
-    trades.round(4).to_csv(cm.OUT / "anchor-b-trades.csv", index=False, encoding="utf-8")
+    trades.assign(R=trades.R.round(4), ret=trades.ret.round(4), w=trades.w.round(4)).to_csv(cm.OUT / "anchor-b-trades.csv", index=False, encoding="utf-8")
     print("\n逐年 %：")
     print((yearly * 100).round(1).T.to_string())
 

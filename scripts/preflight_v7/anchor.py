@@ -211,16 +211,17 @@ def insured(base_open: pd.Series, base_close: pd.Series, bond_open: pd.Series, b
     return pd.Series(lvl_o, idx), pd.Series(lvl_c, idx)
 
 
-def tradable_market(panels: dict, start: str = "2015-06-01", insurance: bool = False) -> Market:
-    """2016 年起用的市场：标的是基金，收益只来自基金自己的价格。"""
+def tradable_market(panels: dict, start: str = "2014-02-01", insurance: bool = False) -> Market:
+    """2016 年起用的市场：标的是基金，收益只来自基金自己的价格。
+    start 只是预热的起点（513500 在 2014-01-15 上市），保险的 10 个月均线和一年波动要在 2016 年以前攒够。"""
     signal, us = signal_panel(panels)
     codes = sorted({f for v in CARRIERS.values() for f in v} | set(BOND_FUNDS))
     funds = load_funds(codes)
     cal = signal.index[signal.index >= start]
     close_raw = funds["close"]
     eligible, median = eligibility(close_raw, funds["amount"].reindex(close_raw.index))
-    eligible, median = eligible.reindex(cal).fillna(False), median.reindex(cal)
-    carrier = choose_carriers(eligible, median, CARRIERS, signal.columns)
+    # “第一次选”从每只基金自己上市那天算起，不从 start 算起，所以在全部历史上选完再截取
+    carrier = choose_carriers(eligible, median, CARRIERS, signal.columns).reindex(cal)
     close = close_raw.reindex(cal).ffill()
     open_ = funds["open"].reindex(cal)
     atr = true_range_atr(funds).reindex(cal).ffill()
