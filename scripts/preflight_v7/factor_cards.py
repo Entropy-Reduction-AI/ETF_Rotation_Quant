@@ -42,6 +42,19 @@ HORIZONS = (1, 3, 6, 12)
 BASE = "MOM"
 
 
+@dataclass(frozen=True)
+class Windows:
+    """一个候选池的验收窗口、分段和留出段（都按被预测的月份算），以及“成本”一条用的单边成本。"""
+    main: tuple
+    segments: dict
+    holdout: tuple
+    holdout_label: str
+    cost: float
+
+
+FRENCH = Windows(MAIN, SEGMENTS, HOLDOUT, "留出段 2016-01 → 2026-10（没有参加验收）", COST)
+
+
 # ---------- 数据 ----------
 
 @dataclass
@@ -369,29 +382,34 @@ def bits(signal: pd.DataFrame, returns: pd.DataFrame, span: tuple, min_names: in
 
 
 def card(spec: Spec, pool: Pool, other: Pool | None, base_signal: pd.DataFrame | None = None,
-         other_base: pd.DataFrame | None = None) -> dict:
-    """一张因子卡。base_signal 是同一个池子上 12−1 的信号，用来量独立性。"""
+         other_base: pd.DataFrame | None = None, w: Windows = FRENCH) -> dict:
+    """一张因子卡。base_signal 是同一个池子上 12−1 的信号，用来量独立性。w 是这个池子的窗口。"""
     names = MIN_NAMES.get(pool.name, 8)
     r = pool.monthly
     signal = spec.signal(pool, **spec.default)
     ic = ic_series(signal, r, 1, names)
-    main = window(ic, MAIN)
+    main = window(ic, w.main)
     out = {"名称": spec.name, "文献": spec.source, "机制": spec.mechanism, "默认参数": spec.default,
-           "准确度": stat(main), "分段": {k: stat(window(ic, v)) for k, v in SEGMENTS.items()},
-           "留出段 2016-01 → 2026-10（没有参加验收）": stat(window(ic, HOLDOUT))}
-    out["参数对照"] = {label: stat(window(ic_series(spec.signal(pool, **params), r, 1, names), MAIN)) for label, params in spec.variants}
-    out["衰减（隔几个月以后的那个月）"] = {f"{h} 个月": stat(window(ic_series(signal, r, h, names), MAIN)).get("准确度") for h in HORIZONS}
+           "准确度": stat(main), "分段": {k: stat(window(ic, v)) for k, v in w.segments.items()},
+           w.holdout_label: stat(window(ic, w.holdout))}
+    out["参数对照"] = {label: stat(window(ic_series(spec.signal(pool, **params), r, 1, names), w.main)) for label, params in spec.variants}
+    out["衰减（隔几个月以后的那个月）"] = {f"{h} 个月": stat(window(ic_series(signal, r, h, names), w.main)).get("准确度") for h in HORIZONS}
     tt = top_third(signal, r, names)
-    spread, turn = window(tt["spread"], MAIN), window(tt["turn"], MAIN)
-    gross, cost = float(spread.mean() * 12 * 100), float(turn.mean() * 2 * COST * 12 * 100)
-    out["靠近赢家"] = {"最强三分之一落在事后最强三分之一里%": round(float(window(tt["hit"], MAIN).mean() * 100), 1),
-                   "随机时%": round(float(window(tt["random"], MAIN).mean() * 100), 1),
+    spread, turn = window(tt["spread"], w.main), window(tt["turn"], w.main)
+    gross, cost = float(spread.mean() * 12 * 100), float(turn.mean() * 2 * w.cost * 12 * 100)
+    out["靠近赢家"] = {"最强三分之一落在事后最强三分之一里%": round(float(window(tt["hit"], w.main).mean() * 100), 1),
+                   "随机时%": round(float(window(tt["random"], w.main).mean() * 100), 1),
                    "最强三分之一比平均每年多（毛，点）": round(gross, 2), "每月换掉%": round(float(turn.mean() * 100), 1),
-                   "按单边 0.2% 每年成本（点）": round(cost, 2)}
-    out["信息量（毫比特）"] = bits(signal, r, MAIN, names)
+                   f"按单边 {w.cost * 100:g}% 每年成本（点）": round(cost, 2)}
+    if w is not FRENCH:
+        weak = window(top_third(-signal, r, names)["spread"], w.main)
+        out["靠近赢家"] |= {"最强三分之一比平均多_t": round(float(spread.mean() / spread.std(ddof=1) * len(spread) ** .5), 2),
+                        "最弱三分之一比平均每年少（点）": round(float(weak.mean() * 1200), 2),
+                        "留出段_最强三分之一比平均每年多（点）": round(float(window(tt["spread"], w.holdout).mean() * 1200), 2)}
+    out["信息量（毫比特）"] = bits(signal, r, w.main, names)
     if base_signal is not None and spec.key != BASE:
-        out["和 12−1"] = {"信号名次的相关": round(float(window(signal_corr(signal, base_signal, names), MAIN).mean()), 2),
-                         "扣掉 12−1 以后": stat(window(residual_ic(signal, base_signal, r, names), MAIN))}
+        out["和 12−1"] = {"信号名次的相关": round(float(window(signal_corr(signal, base_signal, names), w.main).mean()), 2),
+                         "扣掉 12−1 以后": stat(window(residual_ic(signal, base_signal, r, names), w.main))}
     if other is not None:
         other_signal = spec.signal(other, **spec.default)
         if other_signal is None:
@@ -506,35 +524,42 @@ def state_cards(pool: Pool) -> dict:
 
 # ---------- 合成 ----------
 
-def composite(pool: Pool, keys: list[str]) -> pd.DataFrame:
+def composite(pool: Pool, keys: list[str], specs: dict | None = None) -> pd.DataFrame:
     """几个因子的名次百分位等权相加。某个因子在某个行业上没有读数时，这个行业当月不参加合成。"""
-    pct = [SPEC[k].signal(pool, **SPEC[k].default).reindex(index=pool.monthly.index, columns=pool.monthly.columns).rank(axis=1, pct=True)
+    specs = specs or SPEC
+    pct = [specs[k].signal(pool, **specs[k].default).reindex(index=pool.monthly.index, columns=pool.monthly.columns).rank(axis=1, pct=True)
            for k in keys]
     total = sum(pct)
     return total / len(keys)
 
 
-def composite_card(pool: Pool, keys: list[str]) -> dict:
+def composite_card(pool: Pool, keys: list[str], w: Windows = FRENCH, specs: dict | None = None) -> dict:
     names = MIN_NAMES.get(pool.name, 8)
     r = pool.monthly
     base = ic_series(sig_mom(pool), r, 1, names)
-    comp = ic_series(composite(pool, keys), r, 1, names)
+    score = composite(pool, keys, specs)
+    comp = ic_series(score, r, 1, names)
     both = pd.concat([comp.rename("c"), base.rename("b")], axis=1, sort=True).dropna()
     diff = both.c - both.b
     out = {"成员": keys}
-    for label, span in {"1927–2015": MAIN, **SEGMENTS, "留出段 2016-01 → 2026-10": HOLDOUT}.items():
+    spans = {"1927–2015": MAIN, **SEGMENTS, "留出段 2016-01 → 2026-10": HOLDOUT} if w is FRENCH else \
+        {"验收窗口": w.main, **w.segments, "留出段": w.holdout}
+    for label, span in spans.items():
         d = window(diff, span)
         out[label] = {"合成": stat(window(both.c, span)), "只用 12−1（同样的月份）": stat(window(both.b, span)),
                       "合成减 12−1 的 t": round(float(d.mean() / d.std(ddof=1) * len(d) ** .5), 2) if len(d) > 24 and d.std() > 0 else None}
-    tt = top_third(composite(pool, keys), r, names)
-    gross, turn = float(window(tt["spread"], MAIN).mean() * 1200), float(window(tt["turn"], MAIN).mean())
-    out["靠近赢家（1927–2015）"] = {"最强三分之一落在事后最强三分之一里%": round(float(window(tt["hit"], MAIN).mean() * 100), 1),
+    tt = top_third(score, r, names)
+    gross, turn = float(window(tt["spread"], w.main).mean() * 1200), float(window(tt["turn"], w.main).mean())
+    out["靠近赢家（1927–2015）" if w is FRENCH else "靠近赢家（验收窗口）"] = {
+        "最强三分之一落在事后最强三分之一里%": round(float(window(tt["hit"], w.main).mean() * 100), 1),
                              "最强三分之一比平均每年多（毛，点）": round(gross, 2), "每月换掉%": round(turn * 100, 1),
                              "每年成本（点）_单边 0.2%": round(turn * 2 * COST * 1200, 2), "每年成本（点）_单边 0.05%": round(turn * 2 * cm.COST * 1200, 2)}
-    out["最强三分之一比平均每年多（毛，点）_分段"] = {label: round(float(window(tt["spread"], span).mean() * 1200), 2)
-                                    for label, span in {**SEGMENTS, "留出段 2016-01 → 2026-10": HOLDOUT}.items()}
-    weak = top_third(-composite(pool, keys), r, names)
-    out["最弱三分之一比平均每年少（点，1927–2015）"] = round(float(window(weak["spread"], MAIN).mean() * 1200), 2)
+    out["最强三分之一比平均每年多（毛，点）_分段"] = {
+        label: round(float(window(tt["spread"], span).mean() * 1200), 2)
+        for label, span in ({**SEGMENTS, "留出段 2016-01 → 2026-10": HOLDOUT} if w is FRENCH else {**w.segments, "留出段": w.holdout}).items()}
+    weak = top_third(-score, r, names)
+    out["最弱三分之一比平均每年少（点，1927–2015）" if w is FRENCH else "最弱三分之一比平均每年少（点，验收窗口）"] = \
+        round(float(window(weak["spread"], w.main).mean() * 1200), 2)
     return out
 
 
