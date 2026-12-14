@@ -519,24 +519,57 @@ def composite_card(pool: Pool, keys: list[str]) -> dict:
     r = pool.monthly
     base = ic_series(sig_mom(pool), r, 1, names)
     comp = ic_series(composite(pool, keys), r, 1, names)
-    both = pd.concat([comp.rename("c"), base.rename("b")], axis=1).dropna()
+    both = pd.concat([comp.rename("c"), base.rename("b")], axis=1, sort=True).dropna()
     diff = both.c - both.b
     out = {"成员": keys}
     for label, span in {"1927–2015": MAIN, **SEGMENTS, "留出段 2016-01 → 2026-10": HOLDOUT}.items():
         d = window(diff, span)
         out[label] = {"合成": stat(window(both.c, span)), "只用 12−1（同样的月份）": stat(window(both.b, span)),
-                      "合成减 12−1 的 t": round(float(d.mean() / d.std(ddof=1) * len(d) ** .5), 2) if len(d) > 24 else None}
+                      "合成减 12−1 的 t": round(float(d.mean() / d.std(ddof=1) * len(d) ** .5), 2) if len(d) > 24 and d.std() > 0 else None}
     tt = top_third(composite(pool, keys), r, names)
+    gross, turn = float(window(tt["spread"], MAIN).mean() * 1200), float(window(tt["turn"], MAIN).mean())
     out["靠近赢家（1927–2015）"] = {"最强三分之一落在事后最强三分之一里%": round(float(window(tt["hit"], MAIN).mean() * 100), 1),
-                             "最强三分之一比平均每年多（毛，点）": round(float(window(tt["spread"], MAIN).mean() * 1200), 2),
-                             "每月换掉%": round(float(window(tt["turn"], MAIN).mean() * 100), 1)}
+                             "最强三分之一比平均每年多（毛，点）": round(gross, 2), "每月换掉%": round(turn * 100, 1),
+                             "每年成本（点）_单边 0.2%": round(turn * 2 * COST * 1200, 2), "每年成本（点）_单边 0.05%": round(turn * 2 * cm.COST * 1200, 2)}
+    out["最强三分之一比平均每年多（毛，点）_分段"] = {label: round(float(window(tt["spread"], span).mean() * 1200), 2)
+                                    for label, span in {**SEGMENTS, "留出段 2016-01 → 2026-10": HOLDOUT}.items()}
+    weak = top_third(-composite(pool, keys), r, names)
+    out["最弱三分之一比平均每年少（点，1927–2015）"] = round(float(window(weak["spread"], MAIN).mean() * 1200), 2)
     return out
+
+
+SUPPLEMENT = (["MOM"], ["MOM", "SEAS"], ["MOM", "HIGH52"], ["MOM", "SEAS", "HIGH52"])
+
+
+def supplement(pool: Pool) -> dict:
+    """登记里没有、第一次运行的结果出来以后加的：SEAS、HIGH52 的信息标准都过了，只有“成本”一条按单边 0.2% 不过。
+    这里量把它们和 12−1 等权合起来以后的准确度、换手和成本。只是三种固定的等权组合，没有挑权重。不改登记的结论。"""
+    return {" + ".join(keys): composite_card(pool, keys) for keys in SUPPLEMENT}
 
 
 # ---------- 运行 ----------
 
 def main(mode: str = "all") -> None:
     pool = french_pool()
+    if mode == "supplement":
+        path = cm.OUT / "factor-cards.json"
+        res = json.loads(path.read_text(encoding="utf-8"))
+        res["补充（登记里没有，结果出来以后加的）：和 12−1 等权合成"] = extra = supplement(pool)
+        rows = []
+        for name, c in extra.items():
+            near = c["靠近赢家（1927–2015）"]
+            rows.append({"合成": name, "准确度": c["1927–2015"]["合成"]["准确度"], "t": c["1927–2015"]["合成"]["t"],
+                         "比12−1多的t": c["1927–2015"]["合成减 12−1 的 t"],
+                         "三段": " / ".join(str(c[k]["合成"]["准确度"]) for k in SEGMENTS),
+                         "留出段": c["留出段 2016-01 → 2026-10"]["合成"]["准确度"], "留出段t": c["留出段 2016-01 → 2026-10"]["合成"]["t"],
+                         "命中%": near["最强三分之一落在事后最强三分之一里%"], "毛": near["最强三分之一比平均每年多（毛，点）"],
+                         "换手%": near["每月换掉%"], "成本0.2%": near["每年成本（点）_单边 0.2%"], "成本0.05%": near["每年成本（点）_单边 0.05%"],
+                         "最弱": c["最弱三分之一比平均每年少（点，1927–2015）"],
+                         "毛_分段": " / ".join(str(v) for v in c["最强三分之一比平均每年多（毛，点）_分段"].values())})
+        pd.set_option("display.width", 260)
+        print(pd.DataFrame(rows).to_string(index=False))
+        path.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return
     if mode == "baseline":
         c = card(SPEC[BASE], pool, None)
         print(json.dumps({k: c[k] for k in ("准确度", "分段", "参数对照")}, ensure_ascii=False, indent=1))
