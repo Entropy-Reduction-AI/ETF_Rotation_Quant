@@ -6,7 +6,7 @@
 - Document type: reference（数据来源说明）
 - Status: 预演用，没有进 `data/market.sqlite`，没有经过 Reviewer 签收
 - Date: 2026-12-11（Asia/Taipei）
-- 用在哪：`operations/planning/2026-12-11-d55-us-industry-selection-long-history.md`
+- 用在哪：`operations/planning/2026-12-11-d55-us-industry-selection-long-history.md`、`2026-12-14-d60-v7-factor-cards-registration.md`
 
 ## 来源
 
@@ -17,6 +17,7 @@ Kenneth R. French Data Library，`https://mba.tuck.dartmouth.edu/pages/faculty/k
 | `10_Industry_Portfolios_CSV.zip` | `33f09b685ca024356d8240c4e9c7be3d4c445687a275714b9b94d64aefbb1ad1` |
 | `49_Industry_Portfolios_CSV.zip` | `13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e` |
 | `F-F_Research_Data_Factors_CSV.zip` | `f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba` |
+| `49_Industry_Portfolios_daily_CSV.zip`（2026-12-14 16:34 下载，D60 用） | `40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353` |
 
 ## 限制
 
