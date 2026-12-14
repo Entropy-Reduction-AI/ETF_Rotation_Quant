@@ -109,10 +109,12 @@ def summary(legs: pd.DataFrame, market_years: float, markets: int) -> dict:
             "在上涨段里的日子占%": round(100 * float(up.交易日.sum() / legs.交易日.sum()), 0)}
 
 
-def a_share_reference() -> pd.DataFrame:
+def a_share_reference() -> tuple[pd.DataFrame, float]:
+    """返回（各段、有数据的年数）。年数按整段数据算，不是按第一个转折到最后一个转折。"""
     lines = cm.load_lines().loc["2005-01-01":]
     base = (1 + cm.mix([lines["标普500全收益"], lines["纳指100全收益"]], [.5, .5])).cumprod()
-    return pd.DataFrame(legs_of("沪深300（参照）", (1 + lines["沪深300全收益"].fillna(0.0)).cumprod(), base))
+    legs = pd.DataFrame(legs_of("沪深300（参照）", (1 + lines["沪深300全收益"].fillna(0.0)).cumprod(), base))
+    return legs, float((lines.index[-1] - lines.index[0]).days / 365.25)
 
 
 def main() -> None:
@@ -133,16 +135,15 @@ def main() -> None:
                                                  最长的一段交易日=("交易日", "max")).round(0)
     per["有数据的年数"] = [round(float(adj[c.split("（")[1][:-1]].notna().sum() / YEAR), 1) for c in per.index]
     res["没有出现过上涨段的市场"] = sorted(set(f"{manifest.market[c]}（{c}）" for c in adj.columns) - set(per.index))
-    ref = a_share_reference()
-    ref_years = float((ref.止.max() - ref.起.min()).days / 365.25)
+    ref, ref_years = a_share_reference()
     res["沪深300（参照，2005 年起，人民币）"] = summary(ref, ref_years, 1)
     res["沪深300 各段"] = [{k: (str(v.date()) if isinstance(v, pd.Timestamp) else (None if pd.isna(v) else round(float(v), 0) if isinstance(v, float) else v))
                         for k, v in r.items()} for r in ref.to_dict("records")]
     print(json.dumps({k: v for k, v in res.items() if k != "沪深300 各段"}, ensure_ascii=False, indent=1))
     print("\n=== 各市场的上涨段\n", per.sort_values("段数", ascending=False).to_string())
     show = ["市场", "起", "止", "交易日", "相对美股%", "自己%", "美股%", "头 20 天占比%", "满 120 天时已走完%", "120 天以后还剩（相对美股）%", "见顶后 40 天跌回%"]
-    print("\n=== 全部上涨段（按起涨日期）\n", legs[legs.方向 == "涨"].sort_values("起")[show].round(0).to_string(index=False))
-    print("\n=== 沪深300 对全拿美股\n", ref[["方向", "起", "止", "交易日", "相对美股%", "自己%", "美股%"]].round(0).to_string(index=False))
+    print("\n=== 全部上涨段（按起涨日期）\n", legs[legs.方向 == "涨"].sort_values("起")[show].to_string(index=False, float_format="%.0f"))
+    print("\n=== 沪深300 对全拿美股\n", ref[["方向", "起", "止", "交易日", "相对美股%", "自己%", "美股%"]].to_string(index=False, float_format="%.0f"))
     legs.to_csv(cm.OUT / "country-legs.csv", index=False, float_format="%.2f")
     (cm.OUT / "country-legs.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
 
