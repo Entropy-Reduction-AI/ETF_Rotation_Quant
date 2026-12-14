@@ -7,7 +7,7 @@
 - Status: active
 - Owner: L. Loric
 - Maintainer: Orchestrator
-- Last updated: 2026-11-24（v6 预注册初稿第 2.2 版：附表 A、B，讲故事层）
+- Last updated: 2026-12-14（加了一个 Cursor canvas 页面：V7 原型）
 
 ## Purpose
 
@@ -30,6 +30,17 @@
 | v4 体检报告 | `v4-health/` | `docs/owner/v4-health-check.md` | https://claude.ai/artifact/DpJNEma9D9uELPsLkWbRBx |
 | v4 研究备忘 | `v4-memo/` | `docs/owner/v4-research-memo.md` | https://claude.ai/artifact/CgZds7DELqDLudyFjhSQDM |
 | 数据与容器看板 | `data-board/` | `docs/owner/data-board.md` | https://claude.ai/artifact/RLaBJBbwPWysF7kR1dGqz4 |
+
+## Cursor canvas 页面（2026-12-14 起）
+
+这一类页面不是上面的生成器出的，是在 Cursor 里做的 canvas。仓库里存的是它的源文件，不是 HTML，本地用浏览器打不开；要看请开线上链接。上面的重建命令和发布门不管它。
+
+| 页面 | 文件 | 内容来自 | 线上 canvas |
+| --- | --- | --- | --- |
+| V7 原型（第 5 版） | `v7-prototype/v7-prototype.canvas.tsx` | `operations/planning/2026-12-14-d59-v7-prototype.md` 和它引用的运行记录 | https://cursor.com/canvas/store-4e39b57a-738e-4008-9698-e0c33890d009/d0f8faa5-7306-4654-8a13-4983d8f7c61b |
+
+- 内容以 md 为准。数字改了，先改 md，再改 canvas，再把源文件同步到这里。
+- 这份源文件和线上 canvas 2026-12-14 23:11（Asia/Taipei）保存的版本逐字节相同，SHA256 `5076a5a5a98aec2dcbe9739f937a1db39b11a21816b42dc9463ec0c46ad9c8da`。
 
 ## 新页面和改版的顺序（Owner 2026-11-17）
 
