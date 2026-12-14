@@ -49,29 +49,32 @@ def main() -> None:
 
 
 def fill() -> None:
-    """月度表取不到的月份，用同一个月最后一个交易日的日度表补：收盘指数、市盈率、市净率、股息率照用；
-    月涨跌幅用收盘指数对上个月末算；换手率、成交额占比、成交量、均价是当天的数，不是当月的，留空。"""
-    dates = pd.to_datetime(ak.index_analysis_week_month_sw(symbol="month")["date"])
+    """月度表里没有的月份（官网的月末日期表漏了几个月，另有个别月份取不到），用这个月的日度表补：
+    收盘指数、市盈率、市净率、股息率取当月最后一个交易日的；月涨跌幅用收盘指数对上个月末算；
+    换手率取当月各日换手率之和，成交额占比取当月各日的平均（日度表里是空的就留空）；成交量、均价留空。"""
     for name, symbol in LEVELS.items():
         path = OUT / f"{name}.csv"
         have = pd.read_csv(path, dtype={"指数代码": str})
-        got = set(pd.to_datetime(have["发布日期"]).dt.to_period("M"))
+        periods = pd.to_datetime(have["发布日期"]).dt.to_period("M")
+        missing = [m for m in pd.period_range(periods.min(), periods.max(), freq="M") if m not in set(periods)]
         added = []
-        for date in dates[~dates.dt.to_period("M").isin(got)]:
-            start = (date - pd.Timedelta(days=6)).strftime("%Y%m%d")
-            daily = ak.index_analysis_daily_sw(symbol=symbol, start_date=start, end_date=date.strftime("%Y%m%d")).astype({"指数代码": str})
-            daily["发布日期"] = pd.to_datetime(daily["发布日期"])
-            last = daily[daily["发布日期"].dt.to_period("M") == date.to_period("M")]
-            last = last[last["发布日期"] == last["发布日期"].max()].copy()
-            if last.empty:
-                print(name, date.date(), "日度表也没有", flush=True)
+        for month in missing:
+            daily = ak.index_analysis_daily_sw(symbol=symbol, start_date=month.start_time.strftime("%Y%m%d"),
+                                               end_date=month.end_time.strftime("%Y%m%d")).astype({"指数代码": str})
+            if daily.empty:
+                print(name, month, "日度表也没有", flush=True)
                 continue
-            before = have[pd.to_datetime(have["发布日期"]).dt.to_period("M") == (date.to_period("M") - 1)].set_index("指数代码")["收盘指数"]
-            last["涨跌幅"] = (last["收盘指数"].values / before.reindex(last["指数代码"]).values - 1) * 100
-            last[["成交量", "换手率", "均价", "成交额占比"]] = float("nan")
+            daily["发布日期"] = pd.to_datetime(daily["发布日期"])
+            last = daily[daily["发布日期"] == daily["发布日期"].max()].copy().set_index("指数代码")
+            before = have[periods == month - 1].set_index("指数代码")["收盘指数"]
+            last["涨跌幅"] = (last["收盘指数"] / before.reindex(last.index) - 1) * 100
+            by_code = daily.groupby("指数代码")
+            last["换手率"] = by_code["换手率"].sum(min_count=1).reindex(last.index)
+            last["成交额占比"] = by_code["成交额占比"].mean().reindex(last.index)
+            last[["成交量", "均价"]] = float("nan")
             last["发布日期"] = last["发布日期"].dt.date.astype(str)
-            added.append(last)
-            print(name, date.date(), "用日度表补了", len(last), "行", flush=True)
+            added.append(last.reset_index()[have.columns])
+            print(name, month, "用日度表补了", len(last), "行，当月", daily["发布日期"].nunique(), "个交易日", flush=True)
         if added:
             out = pd.concat([have, *added], ignore_index=True)
             out["发布日期"] = out["发布日期"].astype(str)
