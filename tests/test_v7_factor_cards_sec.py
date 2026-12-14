@@ -36,6 +36,7 @@ class Mapping(unittest.TestCase):
         self.assertEqual(got.tolist()[:3], ["Agric", "Food", "Other"])
         self.assertTrue(got.iloc[3] is None and got.iloc[4] is None)
 
+    @unittest.skipUnless(us.SIC.exists(), "French 的行业划分文件在数据的 PR（#406）里，合入以前跳过")
     def test_real_definition_file_has_49_industries_named_like_the_return_file(self):
         names = {name for _, _, name in us.sic_ranges()}
         self.assertEqual(len(names), 49)
@@ -74,6 +75,7 @@ class Signal(unittest.TestCase):
         self.assertGreater(int(a.loc[:cut].notna().sum().sum()), 40)
         self.assertTrue(b.loc[MONTHS[45]:].isna().all().all())
 
+    @unittest.skipUnless(us.SIC.exists(), "French 的行业划分文件在数据的 PR（#406）里，合入以前跳过")
     def test_change_is_scaled_to_one_quarter(self):
         csv = "\n".join(["adsh,cik,sic,form,period,fp,filed,quarters,income,income_last_year,equity",
                          "a,1,0150,10-Q,2020-06-30,Q2,2020-08-01,2,30,10,100",
