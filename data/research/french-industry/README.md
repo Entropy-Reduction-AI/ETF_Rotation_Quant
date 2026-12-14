@@ -18,6 +18,7 @@ Kenneth R. French Data Library，`https://mba.tuck.dartmouth.edu/pages/faculty/k
 | `49_Industry_Portfolios_CSV.zip` | `13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e` |
 | `F-F_Research_Data_Factors_CSV.zip` | `f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba` |
 | `49_Industry_Portfolios_daily_CSV.zip`（2026-12-14 16:34 下载，D60 用） | `40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353` |
+| `Siccodes49.zip`（2026-12-14 18:40 下载，D62 用：49 个行业各自包含哪些 SIC 代码） | `36761b4009107e11cd15cff0eb75f8837ef49f024524b7378634629bf90905d5` |
 
 ## 限制
 
