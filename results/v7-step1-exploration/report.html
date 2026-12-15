@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>v7 第 1 步四引擎探矿报告 · 先算后做</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #64748b;
+      --chart-5: #8b5cf6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #111827;
+        --content: #1e293b;
+        --border: #334155;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --muted-foreground: #94a3b8;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #94a3b8;
+        --chart-5: #a78bfa;
+      }
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.65;
+    }
+    .soft-success { background-color: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); }
+    .soft-warning { background-color: color-mix(in srgb, var(--warning) 13%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
+    .soft-error   { background-color: color-mix(in srgb, var(--error) 12%, transparent); border-color: color-mix(in srgb, var(--error) 38%, transparent); }
+    .soft-primary { background-color: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 38%, transparent); }
+    .soft-muted   { background-color: color-mix(in srgb, var(--muted-foreground) 10%, transparent); border-color: var(--border); }
+    .tab-btn {
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform 150ms ease; display: inline-block; }
+    .num { font-variant-numeric: tabular-nums; }
+    .hl-cell {
+      box-shadow: inset 0 0 0 1.5px var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 9%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 min-w-0">
+
+    <!-- ==================== 页首：标题与三格总控摘要 ==================== -->
+    <header class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border soft-primary text-[var(--primary)]">
+          v7 架构重构 · 第 1 步「0 信息价值探矿」实证报告
+        </span>
+        <span class="text-xs text-[var(--muted-foreground)]">
+          零参数调优 · PR #406（French 49 / 申万 / 33 国 ETF）+ 20.75 年真实账本 + 6 世界合成
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">
+          四引擎实测淘汰赛：我们打掉了 3 个常见幻觉，精准锁出「真正值钱的 2 块矿 + 1 块真底座」
+        </h1>
+        <p class="text-sm text-[var(--muted-foreground)] m-0">
+          在动用任何新回测或派 Grok 补数前，先用历史长样本与合成压力测试把四条引擎的算术上限一次摸清。结论很直白：<strong>跨大类高夏普底座是真的，高互信息本质是「二阶矩尾部避险」，而 5% 融资放大低波底座、高频隔夜倒手、A 股纯左侧接飞刀在实测里全部证伪。</strong>
+        </p>
+      </div>
+
+      <!-- 页首三格摘要卡 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide">探矿总判定</div>
+          <div class="text-sm font-semibold">留 1 底座 + 2 信号，砍 3 幻觉</div>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">
+            <span class="font-semibold text-[var(--success)]">留下</span>：跨大类高夏普核心（等波超越美股）+ 慢周期估值/股息（3–12 月 IC 达 0.05–0.12）+ 二阶矩与拥挤防踩踏。<br/>
+            <span class="font-semibold text-[var(--error)]">打掉</span>：5% 融资直接加在均衡底座（拉低夏普）、隔夜/日内频换、A 股暴跌盲目接飞刀。
+          </p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide">最大意外发现</div>
+          <div class="text-sm font-semibold">破案「10.65 mbit 高互信息」与「33 国假宽度」</div>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">
+            Fable JSON 里 <span class="num font-semibold text-[var(--foreground)]">LOWVOL 10.65 mbit</span> 与申万 <span class="num font-semibold text-[var(--foreground)]">BP 8.85 mbit</span> 并非高均值 Alpha，而是高波/高估行业呈两极分化赌局；33 国 ETF 相关性 0.68 导致仅剩 <span class="num font-semibold text-[var(--foreground)]">1.4–1.7 个</span> 独立押注。
+          </p>
+        </div>
+
+        <div class="bg-[var(--card)] border rounded-xl p-4 space-y-1.5 soft-primary">
+          <div class="text-xs font-semibold text-[var(--primary)] uppercase tracking-wide">下一步需你拍板</div>
+          <div class="text-sm font-semibold">只补 3 张真缺口数据 + 进入跨大类组合设计</div>
+          <p class="text-xs text-[var(--foreground)] m-0">
+            ① 批准按第 4 节的 <strong>G1–G3 精准清单</strong> 派 Grok 补齐跨大类 ETF（黄金/30Y国债/商品/红利）与 ETF 每日份额资金流；<br/>
+            ② 确认新架构方向：先用「跨大类核心 + 非线性慢周期状态 + 精准高预期权益杠杆」，交多 Agent 盲审。
+          </p>
+        </div>
+      </div>
+
+      <!-- 导航条 -->
+      <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
+        <a href="#sec-1" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] no-underline">1. 引擎 ① 融资算术与6世界压力</a>
+        <a href="#sec-2" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] no-underline">2. 引擎 ② 高互信息破案与跨国宽度</a>
+        <a href="#sec-3" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] no-underline">3. 引擎 ③&amp;④ 微结构与恐慌/拥挤指纹</a>
+        <a href="#sec-4" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] no-underline font-semibold text-[var(--primary)]">4. 四引擎判决、Grok 补数清单与下一步</a>
+      </div>
+    </header>
+
+    <!-- ==================== 第 1 节：引擎 ① 底座倍增与 5% 融资实测 ==================== -->
+    <section id="sec-1" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">第 1 节 · 引擎 ①「底座倍增 + 5% 波动率目标融资」</div>
+          <h2 class="text-lg font-bold m-0">跨大类无杠杆能把夏普从 0.59 拉到 0.86，但 5% 融资放大均衡底座是亏损买卖</h2>
+        </div>
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--content)] text-xs">
+          <button class="tab-btn px-2.5 py-1 rounded-md border border-transparent font-medium" aria-selected="true" onclick="setP1Win('full_2006_2026', this)">全段 2006–2026</button>
+          <button class="tab-btn px-2.5 py-1 rounded-md border border-transparent font-medium" aria-selected="false" onclick="setP1Win('design_2006_2015', this)">设计期 2006–2015</button>
+          <button class="tab-btn px-2.5 py-1 rounded-md border border-transparent font-medium" aria-selected="false" onclick="setP1Win('exam_2016_2026', this)">已污染参照 2016–2026</button>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] m-0">
+        反推 <span class="num">纳指100全收益</span> 与 <span class="num">BM-主</span> 交叉误差仅 <span class="num font-semibold text-[var(--foreground)]">6.45e-13</span>。实测证明：<strong>在 5.0% 融资成本下，只有预期收益远高于 10% 的高夏普纯权益/趋势袖子才经得起融资息摩擦</strong>；拿 5% 的钱去放大年化 8% 的 A2 或全跨大类平衡底座，都会把等波动率夏普拉下来。
+      </p>
+
+      <!-- 图 1A：真实 20.75 年 等波动率 vs 绝对年化 & 夏普 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">实盘年化收益（蓝） vs 等美股波动率缩放收益（绿）</span>
+            <span class="text-[var(--muted-foreground)]" id="p1a-vol-note">标尺 = 50/50 美股波动</span>
+          </div>
+          <canvas id="p1aCanvas" class="w-full block" height="250"></canvas>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold">6 世界合成压力测试（400 路径 × 10 年 · 5% 息）</span>
+            <select id="p1b-world-sel" onchange="drawP1b()" class="text-xs rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2 py-1">
+              <option value="W1">W1 · 正常美慢牛 + A股走平</option>
+              <option value="W2">W2 · 美走平科技反转 + 黄金/红利强</option>
+              <option value="W3">W3 · 2008级 18月全球慢熊</option>
+              <option value="W4">W4 · 2020级 V型急跌急涨</option>
+              <option value="W5">W5 · 2022级 高通胀美科熊市</option>
+              <option value="W6">W6 · 极端压力：股金债齐跌</option>
+            </select>
+          </div>
+          <canvas id="p1bCanvas" class="w-full block" height="250"></canvas>
+        </div>
+      </div>
+
+      <!-- 数据表 1A + 利率敏感度 -->
+      <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+        <table class="w-full text-xs border-collapse min-w-[740px]">
+          <thead>
+            <tr class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)] text-left">
+              <th class="py-2 px-3 font-semibold">组合线（252日历年化，人民币全收益）</th>
+              <th class="py-2 px-3 font-semibold text-right">年化 CAGR</th>
+              <th class="py-2 px-3 font-semibold text-right">年化波动</th>
+              <th class="py-2 px-3 font-semibold text-right">Sharpe<br/><span class="font-normal">(vs 2.5%)</span></th>
+              <th class="py-2 px-3 font-semibold text-right">等波动收益<br/><span class="font-normal">(对齐50/50美)</span></th>
+              <th class="py-2 px-3 font-semibold text-right">最大回撤 / 100万剩</th>
+              <th class="py-2 px-3 font-semibold text-right">最低担保比例 / 年融资息</th>
+              <th class="py-2 px-3 font-semibold">核心结论</th>
+            </tr>
+          </thead>
+          <tbody id="p1a-tbody" class="divide-y divide-[var(--border)] num"></tbody>
+        </table>
+      </div>
+
+      <!-- 折叠：利率敏感度 & 合成6世界完整数字 -->
+      <details class="rounded-lg border border-[var(--border)] bg-[var(--content)] px-4 py-3 text-xs">
+        <summary class="flex items-center justify-between font-semibold">
+          <span><span class="chev mr-1.5">▸</span> 折叠核对：融资利率 4% / 5% / 6% 敏感度与 6 世界合成分项表</span>
+          <span class="text-[var(--muted-foreground)] font-normal">全部合成路径 130% 强平率 = 0.0%</span>
+        </summary>
+        <div class="pt-3 mt-3 border-t border-[var(--border)] grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="font-semibold">A. 20.75 年融资利率敏感度（上限 1.5x）</div>
+            <table class="w-full text-xs border-collapse num">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                  <th class="py-1">策略</th><th class="py-1 text-right">利率 4%</th><th class="py-1 text-right">利率 5%</th><th class="py-1 text-right">利率 6%</th><th class="py-1 text-right">1.0x 原版</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr><td class="py-1">K2A 1.5x (全段/检验段)</td><td class="py-1 text-right">14.99% / 12.26%</td><td class="py-1 text-right">14.67% / 11.88%</td><td class="py-1 text-right">14.35% / 11.50%</td><td class="py-1 text-right font-semibold">13.81% / 11.67%</td></tr>
+                <tr><td class="py-1">A2 1.5x (全段/检验段)</td><td class="py-1 text-right">8.85% / 7.96%</td><td class="py-1 text-right">8.43% / 7.49%</td><td class="py-1 text-right">8.02% / 7.03%</td><td class="py-1 text-right font-semibold">8.02% / 7.22%</td></tr>
+                <tr><td class="py-1">70K2A+30A2 1.5x</td><td class="py-1 text-right">13.50% / 11.42%</td><td class="py-1 text-right">13.15% / 11.00%</td><td class="py-1 text-right">12.80% / 10.58%</td><td class="py-1 text-right font-semibold">12.13% / 10.38%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-semibold">B. 合成跨大类（45美+20红利+20金+15国债）不借钱买国债也亏夏普的原因</div>
+            <p class="text-[var(--muted-foreground)] m-0">
+              即便用风控做到 0.0% 强平、P10 维持担保比例 293%，但 Core 1.0x 本身均值 ~8.25%（W1），借入资金付完 5% 息只剩 3% 毛差，再被波动方差拖拽与换手损耗抵消，导致 W1 净 CAGR 仅 8.25%→8.51%→8.40%，Sharpe 从 0.61 掉到 0.49。<strong>结论：融资绝不加在 8%–10% 的慢平衡底座上，只能加在高确定性的高预期股票增强腿上。</strong>
+            </p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== 第 2 节：引擎 ② 高互信息破案与跨国宽度 ==================== -->
+    <section id="sec-2" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-5">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">第 2 节 · 引擎 ②「高互信息之谜 + 慢周期基本面 + 33 国宽度 Audit」</div>
+        <h2 class="text-lg font-bold m-0">「10.65 mbit 高互信息」是二阶矩尾部压缩，「股息/估值」在 3–12 个月确实有效，但「33 国 ETF」只是假宽度</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 左：3x3 互信息热力矩阵（可切换 French LOWVOL / French MOM / 申万 L1 BP） -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold">3×3 信号分档 × 下月收益分档 条件概率（%）</span>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5">
+              <button class="tab-btn px-2 py-0.5 rounded text-xs" aria-selected="true" onclick="setMatrix('LV', this)">LOWVOL (10.65 mbit)</button>
+              <button class="tab-btn px-2 py-0.5 rounded text-xs" aria-selected="false" onclick="setMatrix('BP', this)">申万BP (8.85 mbit)</button>
+              <button class="tab-btn px-2 py-0.5 rounded text-xs" aria-selected="false" onclick="setMatrix('MOM', this)">MOM (5.14 mbit)</button>
+            </div>
+          </div>
+          <div id="matrix-wrap" class="overflow-x-auto"></div>
+          <p id="matrix-note" class="text-xs text-[var(--muted-foreground)] m-0"></p>
+        </div>
+
+        <!-- 右：多持有期 IC 衰减图 (1m -> 3m -> 6m -> 12m) -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">因子随持有期变化：12−1 在 6 个月达峰，基本面慢因子在 3–12 个月发力</span>
+          </div>
+          <canvas id="horizonCanvas" class="w-full block" height="215"></canvas>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">
+            注：申万一级 2013 年前仅 16 个代码、2014 年突增至 28 个，存在历史分类变更导致的早期幸存者偏差，必须大幅降权；但申万 L1/L2 的 <strong>BP 在 2020–2026 留出段 12 月 IC 反升至 +0.124 (t=4.42) / +0.113 (t=3.63)</strong>，<strong>ABTURN 3 月 IC +0.064 (t=2.98)</strong>，说明估值+低换手是跨周期真补充。
+          </p>
+        </div>
+      </div>
+
+      <!-- 状态门控对比 & 33国假宽度表 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2">
+          <div class="font-bold">状态条件切换（平静用 MOM / 压力切换 LOWVOL 或 DY）实测检验</div>
+          <table class="w-full border-collapse num">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-1.5">池子与窗口</th><th class="py-1.5 text-right">纯 MOM</th><th class="py-1.5 text-right">状态切换</th><th class="py-1.5 text-right">静态 50/50</th><th class="py-1.5 pl-2">结论</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr><td class="py-1.5">French 49 (1929–2015)</td><td class="py-1.5 text-right font-semibold text-[var(--success)]">13.91%</td><td class="py-1.5 text-right">12.20%</td><td class="py-1.5 text-right">12.29%</td><td class="py-1.5 pl-2 text-[var(--error)]">切换未赢静态/MOM</td></tr>
+              <tr><td class="py-1.5">French 49 (2016–2026留出)</td><td class="py-1.5 text-right font-semibold text-[var(--success)]">15.13%</td><td class="py-1.5 text-right">10.74%</td><td class="py-1.5 text-right">12.99%</td><td class="py-1.5 pl-2 text-[var(--error)]">硬切打脸大反转</td></tr>
+              <tr><td class="py-1.5">申万一级 (2002–2019)</td><td class="py-1.5 text-right font-semibold">7.68%</td><td class="py-1.5 text-right">5.25%</td><td class="py-1.5 text-right">EW 6.51%</td><td class="py-1.5 pl-2 text-[var(--error)]">失效且换手升到24%</td></tr>
+              <tr><td class="py-1.5">申万一级 (2020–2026留出)</td><td class="py-1.5 text-right">6.34%</td><td class="py-1.5 text-right font-semibold text-[var(--success)]">9.09%</td><td class="py-1.5 text-right">EW 3.85%</td><td class="py-1.5 pl-2 text-[var(--warning)]">仅近6年结构市有效</td></tr>
+              <tr><td class="py-1.5">33国 ETF (2000–2015)</td><td class="py-1.5 text-right">6.55%</td><td class="py-1.5 text-right font-semibold text-[var(--success)]">7.43%</td><td class="py-1.5 text-right">SPY 3.87%</td><td class="py-1.5 pl-2 text-[var(--muted-foreground)]">2016+仅7.40%输美</td></tr>
+            </tbody>
+          </table>
+          <p class="text-[var(--muted-foreground)] m-0">
+            <strong>教训</strong>：按“大盘过去12月亏损就硬切低波”的离散开关会把高反弹期踏空；真正靠谱的组合方法是在<strong>跨资产/慢周期配置里做平滑风控（或直接长期持有低相关因子）</strong>，而不是硬切股票腿。
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2">
+          <div class="font-bold">为什么「33 个国家 ETF」不是真宽度？（全局相关性 Audit）</div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+              <div class="text-[var(--muted-foreground)]">1999–2015（20 只活跃）</div>
+              <div class="text-lg font-bold num mt-0.5">1.43 <span class="text-xs font-normal text-[var(--muted-foreground)]">个独立押注</span></div>
+              <div class="text-xs text-[var(--muted-foreground)]">月度平均两两相关 <span class="num font-semibold text-[var(--foreground)]">0.682</span></div>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+              <div class="text-[var(--muted-foreground)]">2016–2026（33 只活跃）</div>
+              <div class="text-lg font-bold num mt-0.5">1.65 <span class="text-xs font-normal text-[var(--muted-foreground)]">个独立押注</span></div>
+              <div class="text-xs text-[var(--muted-foreground)]">月度平均两两相关 <span class="num font-semibold text-[var(--foreground)]">0.595</span></div>
+            </div>
+          </div>
+          <p class="text-[var(--muted-foreground)] m-0">
+            33 个国家的股市 ETF 共享同一条“全球风险偏好 + 美元流动性”Beta，因此 1 月动量 IC 在 2000–2015 只有 <span class="num">0.015 (t=0.68)</span>，2016–2026 变成 <span class="num">−0.007 (t=−0.27)</span>，2016–2026 年化仅 <span class="num">9.56%</span> 远输 <span class="num">SPY 14.89% / 50-50美股 17.54%</span>。<strong>这反证了只有纳入「黄金、长期国债、商品、A股红利」等低相关大类，才能把真实独立押注撑开。</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 3 节：引擎 ③ & ④ 微结构、恐慌出清与拥挤见顶 ==================== -->
+    <section id="sec-3" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-5">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">第 3 节 · 引擎 ③&amp;④「微结构幻觉排雷 + A 股恐慌出清与拥挤见顶」</div>
+        <h2 class="text-lg font-bold m-0">高频隔夜策略已被实盘成本与效应反转封死；A 股盲目接恐慌飞刀是陷阱，但「拥挤止盈」有真保护</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <!-- 3A & 3B: D54 与 隔夜日内 -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">引擎 ③：二级市场微结构实测（D54 + 隔夜/日内）</span>
+            <span class="px-2 py-0.5 rounded-full border soft-error text-[var(--error)] font-semibold">不作为收益引擎</span>
+          </div>
+
+          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1">
+            <div class="font-semibold">1. 同指数 QDII 最低溢价切换（D54 结案事实）</div>
+            <div class="text-[var(--muted-foreground)]">
+              剔除误入的主动基金 501312 与 2016-12 极端事件后，纯 ETF 间轮换仅多 <span class="num font-semibold text-[var(--foreground)]">+0.15 点/年</span>（2017 起为 <span class="num font-semibold text-[var(--error)]">−0.28 点/年</span>）。原因：额度管制让溢价持久而非快速均值回归。<strong>只作防接盘保护规则（0 Alpha 计）。</strong>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="font-semibold">2. 隔夜 vs 日内拆解（买卖成本容忍度已彻底归零或转负）</div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse num">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                    <th class="py-1">标的</th><th class="py-1">阶段</th><th class="py-1 text-right">买持</th><th class="py-1 text-right">纯隔夜</th><th class="py-1 text-right">纯日内</th><th class="py-1 text-right">单边保本成本</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  <tr><td class="py-1 font-semibold">SPY</td><td>1993–2015</td><td class="py-1 text-right">8.95%</td><td class="py-1 text-right">10.29%</td><td class="py-1 text-right">−1.21%</td><td class="py-1 text-right">0.27 bps</td></tr>
+                  <tr><td class="py-1 font-semibold">SPY</td><td>2016–2026</td><td class="py-1 text-right">14.94%</td><td class="py-1 text-right">9.57%</td><td class="py-1 text-right text-[var(--success)]">+4.90%</td><td class="py-1 text-right text-[var(--error)]">−1.07 bps (倒贴)</td></tr>
+                  <tr><td class="py-1 font-semibold">QQQ</td><td>1999–2015</td><td class="py-1 text-right">5.38%</td><td class="py-1 text-right">14.81%</td><td class="py-1 text-right">−8.21%</td><td class="py-1 text-right">1.87 bps</td></tr>
+                  <tr><td class="py-1 font-semibold">QQQ</td><td>2016–2026</td><td class="py-1 text-right">20.12%</td><td class="py-1 text-right">12.54%</td><td class="py-1 text-right text-[var(--success)]">+6.73%</td><td class="py-1 text-right text-[var(--error)]">−1.50 bps (倒贴)</td></tr>
+                  <tr><td class="py-1 font-semibold">沪深300</td><td>2005–2015</td><td class="py-1 text-right">13.40%</td><td class="py-1 text-right text-[var(--error)]">−17.11%</td><td class="py-1 text-right">+36.81%</td><td class="py-1 text-right text-[var(--error)]">−6.05 bps (且T+1)</td></tr>
+                  <tr><td class="py-1 font-semibold">沪深300</td><td>2016–2026</td><td class="py-1 text-right">1.51%</td><td class="py-1 text-right text-[var(--error)]">−11.74%</td><td class="py-1 text-right">+15.01%</td><td class="py-1 text-right text-[var(--error)]">−2.63 bps (且T+1)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[var(--muted-foreground)] m-0">
+              且用「隔夜动量 / 隔夜减日内」做月度选基信号，在 35 国 ETF 与 A 股 10 行业里 IC 全在 <span class="num">−0.02 ~ +0.02 (|t| &lt; 1.3)</span>。<strong>结论：高频隔夜微结构已全面证伪。</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- 3C: Engine 4 恐慌出清 & 拥挤见顶 -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">引擎 ④：A 股「恐慌出清」vs「拥挤见顶」实证</span>
+            <span class="px-2 py-0.5 rounded-full border soft-warning text-[var(--warning)] font-semibold">恐慌去伪 · 留拥挤预警</span>
+          </div>
+
+          <canvas id="engine4Canvas" class="w-full block" height="190"></canvas>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-lg border soft-error space-y-1">
+              <div class="font-semibold text-[var(--error)]">恐慌出清左侧接飞刀（A 股历史打假）</div>
+              <div class="text-[var(--foreground)]">
+                虽在海外 33 国有效（≤2015 60d均值 +7.10%、胜率 68%），但在 <strong>A 股 ≤2015（149次触发）后 60d 均值 −1.36%、120d 最差 10% 尾亏 −44.75%</strong>（哪怕等 5 天企稳，120d 均值仍 −0.03%、尾亏 −46.4%）。暴跌不等于底，没估值锚不能伸手接！
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg border soft-success space-y-1">
+              <div class="font-semibold text-[var(--success)]">拥挤见顶止盈（2002–2019 生效）</div>
+              <div class="text-[var(--foreground)]">
+                申万一级前 1/3 赢家中，<strong>非拥挤赢家</strong>未来 6 月跑赢均值 <span class="num font-semibold">+2.31%</span>（12 月 <span class="num">+3.68%</span>）；<strong>拥挤赢家</strong>未来 6 月反输 <span class="num font-semibold">−1.47%</span>（两档拉开 3.78 点）。注意 2020–2026 抱团期拥挤仍延续，故只宜做“分批降仓减压阀”，不宜硬杀。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 4 节：四引擎判决总表 + 精准 Grok 补数清单 ==================== -->
+    <section id="sec-4" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-5">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold text-[var(--primary)]">第 4 节 · 四引擎最终处置判决 &amp; 给 Grok 群的精准补数清单</div>
+        <h2 class="text-lg font-bold m-0">淘汰废线后，只剩「跨大类底座 + 慢周期非线性因子 + 极高把握权益增强」值得投入下一轮资源</h2>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+        <table class="w-full text-xs border-collapse min-w-[760px]">
+          <thead>
+            <tr class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)] text-left">
+              <th class="py-2.5 px-3 font-semibold">引擎</th>
+              <th class="py-2.5 px-3 font-semibold">探矿实证核心发现</th>
+              <th class="py-2.5 px-3 font-semibold">真实边界与反方警报</th>
+              <th class="py-2.5 px-3 font-semibold">本次判决</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">引擎 ①<br/><span class="font-normal text-[var(--muted-foreground)]">跨大类核心 + 融资</span></td>
+              <td class="py-2.5 px-3">跨大类组合（如 K2A/A2 与美红金债）1x 夏普比标普与 50/50 美高出一截（<span class="num">0.77~0.86</span> vs <span class="num">0.59</span>），等波动收益最高 <span class="num">19.67%</span>。</td>
+              <td class="py-2.5 px-3"><strong>5% 息是死门槛</strong>：往均衡/含债底座加杠杆必然拉低夏普；融资只能精准加在低波窗口的高赔率纯权益/高夏普主升腿。</td>
+              <td class="py-2.5 px-3 hl-cell"><span class="font-bold text-[var(--success)]">底座保留 · 融资降级为高把握权益叠加</span></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">引擎 ②<br/><span class="font-normal text-[var(--muted-foreground)]">非线性与多资产宽度</span></td>
+              <td class="py-2.5 px-3">破案 <span class="num">LOWVOL/BP</span> 高互信息为二阶矩避险分布；<span class="num">VALUE/DY/BP</span> 在 3–12 月展现真选基/风格差；证实 33 国 ETF 仅 <span class="num">1.65</span> 个独立押注。</td>
+              <td class="py-2.5 px-3">大盘破 12 月均线硬切在美股常被大反转打脸；申万 2014 年前缺 12 个行业需防幸存者偏差。</td>
+              <td class="py-2.5 px-3 hl-cell"><span class="font-bold text-[var(--success)]">保留为主攻方向</span><br/><span class="text-xs text-[var(--muted-foreground)]">转向跨资产真宽度 + 慢周期复合因子</span></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">引擎 ③<br/><span class="font-normal text-[var(--muted-foreground)]">二级市场微结构</span></td>
+              <td class="py-2.5 px-3">D54 溢价轮换仅剩 <span class="num">+0.15%</span>（2017 起负）；美股隔夜优势 2016 后转负，A 股隔夜长期暴亏且 T+1 无法执行；跨截面隔夜信号无 IC。</td>
+              <td class="py-2.5 px-3">每日反复换手倒手直接被买卖点差和滑点打穿；仅同指数低溢价切入有风控意义。</td>
+              <td class="py-2.5 px-3"><span class="font-bold text-[var(--error)]">淘汰</span><br/><span class="text-xs text-[var(--muted-foreground)]">只留 D54 防高溢价规则</span></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold">引擎 ④<br/><span class="font-normal text-[var(--muted-foreground)]">A股恐慌与拥挤指纹</span></td>
+              <td class="py-2.5 px-3">A 股 ≤2015 单靠大跌左侧抄底 120d P10 尾亏 <span class="num">−44.8%</span>；申万 2002–2019 拥挤强势股后 6 月跑输非拥挤 <span class="num">−3.78</span> 点。</td>
+              <td class="py-2.5 px-3">无估值安全垫绝不在 A 股左侧接飞刀；2020–2026 结构市强主线抱团期拥挤仍可延续。</td>
+              <td class="py-2.5 px-3"><span class="font-bold text-[var(--warning)]">拆分留用</span><br/><span class="text-xs text-[var(--muted-foreground)]">淘汰纯价格抄底；拥挤度降级为减仓微调阀</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 给 Grok 群的精准补数清单 -->
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-bold">下一轮向 Grok 群精准派发的 3 项补数任务（只补信息价值通过的内容）</div>
+          <span class="px-2 py-0.5 rounded-full border soft-primary text-[var(--primary)]">含真实发布日与去幸存者口径</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">G1 · 跨大类 ETF 载体与宏观状态锚</div>
+            <p class="text-[var(--muted-foreground)] m-0">
+              补齐场内<strong>黄金 ETF(518880)/SGE 现货、30Y/10Y 国债 ETF(511090/511260)、商品(豆粕/有色/油气)、红利低波(512890)、纳指科技(159509)</strong> 完整日线+净值+跟踪指数发布日；以及<strong>中证红利股息率、10Y 国债利率（算出红利利差/股债 ERP）</strong>。
+            </p>
+            <div class="text-[var(--success)] font-medium">信息价值：解锁真正 10+ 个低相关独立押注的跨资产底座。</div>
+          </div>
+
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">G2 · 场内 ETF 每日份额变化与成交额占比</div>
+            <p class="text-[var(--muted-foreground)] m-0">
+              上交所/深交所公开公布的重点场内 ETF <strong>每日场内份额、每日成交额</strong>（替代行业指数换手指标），以及 Fable 未做完的 <strong>F7 发行热度 / F8 份额资金流</strong> 检验所需原表。
+            </p>
+            <div class="text-[var(--success)] font-medium">信息价值：把“散户追高/申万拥挤减压阀”直接落地到可交易 ETF。</div>
+          </div>
+
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">G3 · 两融资格与折算率硬核对</div>
+            <p class="text-[var(--muted-foreground)] m-0">
+              核对上述核心跨大类与美股/A 股重点 ETF（含 513100、513500、518880、511090、512890 等）的<strong>实时与历史融资买入标的资格、担保折算率</strong>。
+            </p>
+            <div class="text-[var(--success)] font-medium">信息价值：确保精准权益融资杠杆 100% 符合纯 A 股两融实盘规则。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888888';
+    }
+    function setupCanvas(canvas, heightPx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(300, Math.floor(rect.width - 24));
+      canvas.width = width * dpr;
+      canvas.height = heightPx * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = heightPx + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, heightPx);
+      return { ctx, w: width, h: heightPx };
+    }
+
+    // ==================== DATA FROM probe1.json ====================
+    const P1A_DATA = {
+      full_2006_2026: [
+        { name: '50%标普+50%纳指', cagr: 13.24, vol: 20.36, sh: 0.59, eqv: 13.24, mdd: -57.63, min100: 42.4, ratio: null, drag: null, note: '高波基准（美股各半）' },
+        { name: '标普500全收益', cagr: 10.65, vol: 19.20, sh: 0.49, eqv: 11.03, mdd: -59.31, min100: 40.7, ratio: null, drag: null, note: '单腿基准' },
+        { name: 'BM-同仓位', cagr: 13.00, vol: 17.03, sh: 0.66, eqv: 14.78, mdd: -59.08, min100: 40.9, ratio: null, drag: null, note: '40沪300+60美' },
+        { name: 'A2 (五腿10月线)', cagr: 8.02, vol: 7.09, sh: 0.77, eqv: 17.47, mdd: -13.07, min100: 86.9, ratio: null, drag: null, note: '极稳夏普高，但绝对回报低' },
+        { name: 'A2 1.5x (@5%息)', cagr: 8.43, vol: 9.37, sh: 0.64, eqv: 14.49, mdd: -16.06, min100: 83.9, ratio: 288.9, drag: 1.91, note: '利息倒挂！夏普暴跌' },
+        { name: 'K2A (50美+50A防)', cagr: 13.81, vol: 13.57, sh: 0.84, eqv: 19.07, mdd: -36.14, min100: 63.9, ratio: null, drag: null, note: '1x 无杠杆夏普与等波双高' },
+        { name: 'K2A 1.3x (@5%息)', cagr: 14.28, vol: 15.27, sh: 0.79, eqv: 17.88, mdd: -36.77, min100: 63.2, ratio: 394.7, drag: 0.92, note: '绝对微增，等波夏普微降' },
+        { name: 'K2A 1.5x (@5%息)', cagr: 14.67, vol: 16.08, sh: 0.78, eqv: 17.61, mdd: -36.77, min100: 63.2, ratio: 285.2, drag: 1.40, note: '20年最高绝对回报，担保极安' },
+        { name: '70K2A+30A2 (1.0x)', cagr: 12.13, vol: 11.11, sh: 0.86, eqv: 19.67, mdd: -28.43, min100: 71.6, ratio: null, drag: null, note: '最高夏普 (0.86) 与最高等波!' },
+        { name: '70K2A+30A2 1.5x', cagr: 13.15, vol: 13.55, sh: 0.80, eqv: 18.06, mdd: -29.34, min100: 70.7, ratio: 287.2, drag: 1.55, note: '回撤浅过标普一半，回报打平' }
+      ],
+      design_2006_2015: [
+        { name: '50%标普+50%纳指', cagr: 7.60, vol: 21.18, sh: 0.33, eqv: 7.60, mdd: -57.63, min100: 42.4, ratio: null, drag: null, note: '美股失落末段，大腰斩' },
+        { name: '标普500全收益', cagr: 5.24, vol: 20.75, sh: 0.23, eqv: 5.25, mdd: -59.31, min100: 40.7, ratio: null, drag: null, note: '单腿扛 2008 极痛' },
+        { name: 'BM-同仓位', cagr: 12.82, vol: 18.93, sh: 0.60, eqv: 13.83, mdd: -59.08, min100: 40.9, ratio: null, drag: null, note: '靠 2006-07 A股疯牛' },
+        { name: 'A2 (五腿10月线)', cagr: 8.88, vol: 7.73, sh: 0.82, eqv: 19.18, mdd: -13.07, min100: 86.9, ratio: null, drag: null, note: '全段只亏 13%' },
+        { name: 'A2 1.5x (@5%息)', cagr: 9.45, vol: 9.77, sh: 0.72, eqv: 16.70, mdd: -16.06, min100: 83.9, ratio: 294.6, drag: 1.64, note: '杠杆把夏普拉低 0.10' },
+        { name: 'K2A (50美+50A防)', cagr: 16.15, vol: 14.76, sh: 0.92, eqv: 21.79, mdd: -36.14, min100: 63.9, ratio: null, drag: null, note: '夏普 0.92 全面碾压美股' },
+        { name: 'K2A 1.3x (@5%息)', cagr: 17.17, vol: 16.05, sh: 0.91, eqv: 21.61, mdd: -36.77, min100: 63.2, ratio: 418.8, drag: 0.72, note: '高预期时段融资几乎不掉夏普' },
+        { name: 'K2A 1.5x (@5%息)', cagr: 17.75, vol: 16.64, sh: 0.92, eqv: 21.69, mdd: -36.77, min100: 63.2, ratio: 289.9, drag: 1.08, note: '当底层 16%+ 时，融资放大净赚' },
+        { name: '70K2A+30A2 (1.0x)', cagr: 14.05, vol: 12.16, sh: 0.94, eqv: 22.24, mdd: -28.43, min100: 71.6, ratio: null, drag: null, note: '夏普 0.94 最高' },
+        { name: '70K2A+30A2 1.5x', cagr: 15.51, vol: 13.96, sh: 0.92, eqv: 21.90, mdd: -29.34, min100: 70.7, ratio: 291.6, drag: 1.19, note: '增厚 +1.46% 且等波不掉' }
+      ],
+      exam_2016_2026: [
+        { name: '50%标普+50%纳指', cagr: 18.74, vol: 19.56, sh: 0.85, eqv: 18.74, mdd: -29.84, min100: 70.2, ratio: null, drag: null, note: '超级科技大牛市基准' },
+        { name: '标普500全收益', cagr: 15.93, vol: 17.64, sh: 0.79, eqv: 17.27, mdd: -32.87, min100: 67.1, ratio: null, drag: null, note: '美股大盘全收益' },
+        { name: 'BM-同仓位', cagr: 13.17, vol: 15.04, sh: 0.73, eqv: 16.06, mdd: -23.49, min100: 76.5, ratio: null, drag: null, note: '被 40% 沪深300拖累' },
+        { name: 'A2 (五腿10月线)', cagr: 7.22, vol: 6.45, sh: 0.73, eqv: 15.90, mdd: -9.65, min100: 90.3, ratio: null, drag: null, note: '回撤仅 -9.65%' },
+        { name: 'A2 1.5x (@5%息)', cagr: 7.49, vol: 8.97, sh: 0.57, eqv: 12.46, mdd: -13.90, min100: 86.1, ratio: 288.9, drag: 2.16, note: '每年倒付 2.16% 息，血亏夏普' },
+        { name: 'K2A (50美+50A防)', cagr: 11.67, vol: 12.37, sh: 0.75, eqv: 16.51, mdd: -20.46, min100: 79.5, ratio: null, drag: null, note: '被 50% A股慢腿拖累' },
+        { name: 'K2A 1.3x (@5%息)', cagr: 11.66, vol: 14.50, sh: 0.66, eqv: 14.45, mdd: -21.24, min100: 78.8, ratio: 394.7, drag: 1.11, note: '年化没增反损 0.09 夏普' },
+        { name: 'K2A 1.5x (@5%息)', cagr: 11.88, vol: 15.55, sh: 0.64, eqv: 13.97, mdd: -22.41, min100: 77.6, ratio: 285.2, drag: 1.69, note: '底层收益不够高时 5% 息太贵' },
+        { name: '70K2A+30A2 (1.0x)', cagr: 10.38, vol: 10.04, sh: 0.79, eqv: 17.27, mdd: -16.64, min100: 83.4, ratio: null, drag: null, note: '稳健但同样被 A股/国债稀释' },
+        { name: '70K2A+30A2 1.5x', cagr: 11.00, vol: 13.15, sh: 0.67, eqv: 14.64, mdd: -18.19, min100: 81.8, ratio: 287.2, drag: 1.88, note: '证明融资不可乱加在低收益底座' }
+      ]
+    };
+
+    const P1B_WORLDS = {
+      W1: [
+        { k: 'SPX',      cagr: 8.91,  eqv: 9.44,  sh: 0.45, mdd: -31.8 },
+        { k: 'US50/50',  cagr: 10.77, eqv: 10.77, sh: 0.52, mdd: -33.6 },
+        { k: 'Core 1.0x',cagr: 8.25,  eqv: 12.57, sh: 0.61, mdd: -17.4 },
+        { k: 'Core 1.3x',cagr: 8.51,  eqv: 11.05, sh: 0.53, mdd: -20.8 },
+        { k: 'Core 1.5x',cagr: 8.40,  eqv: 10.16, sh: 0.49, mdd: -22.8 }
+      ],
+      W2: [
+        { k: 'SPX',      cagr: 1.70, eqv: 1.46, sh: 0.03, mdd: -43.3 },
+        { k: 'US50/50',  cagr: 0.50, eqv: 0.50, sh: -0.02,mdd: -48.7 },
+        { k: 'Core 1.0x',cagr: 4.70, eqv: 5.83, sh: 0.25, mdd: -21.7 },
+        { k: 'Core 1.3x',cagr: 4.22, eqv: 4.40, sh: 0.18, mdd: -25.3 },
+        { k: 'Core 1.5x',cagr: 3.86, eqv: 3.68, sh: 0.14, mdd: -27.3 }
+      ],
+      W3: [
+        { k: 'SPX',      cagr: 1.34, eqv: 1.06, sh: 0.02, mdd: -60.2 },
+        { k: 'US50/50',  cagr: 2.10, eqv: 2.10, sh: 0.07, mdd: -63.5 },
+        { k: 'Core 1.0x',cagr: 4.03, eqv: 4.42, sh: 0.18, mdd: -36.9 },
+        { k: 'Core 1.3x',cagr: 3.95, eqv: 3.91, sh: 0.16, mdd: -39.1 },
+        { k: 'Core 1.5x',cagr: 3.89, eqv: 3.68, sh: 0.15, mdd: -39.9 }
+      ],
+      W4: [
+        { k: 'SPX',      cagr: 8.08,  eqv: 8.49,  sh: 0.38, mdd: -40.7 },
+        { k: 'US50/50',  cagr: 10.07, eqv: 10.07, sh: 0.46, mdd: -42.5 },
+        { k: 'Core 1.0x',cagr: 8.17,  eqv: 12.52, sh: 0.57, mdd: -21.3 },
+        { k: 'Core 1.3x',cagr: 8.18,  eqv: 10.79, sh: 0.49, mdd: -25.0 },
+        { k: 'Core 1.5x',cagr: 8.02,  eqv: 9.91,  sh: 0.45, mdd: -26.6 }
+      ],
+      W5: [
+        { k: 'SPX',      cagr: 4.97, eqv: 5.07, sh: 0.21, mdd: -44.2 },
+        { k: 'US50/50',  cagr: 5.81, eqv: 5.81, sh: 0.25, mdd: -48.2 },
+        { k: 'Core 1.0x',cagr: 5.85, eqv: 8.00, sh: 0.36, mdd: -25.2 },
+        { k: 'Core 1.3x',cagr: 5.87, eqv: 7.08, sh: 0.32, mdd: -28.0 },
+        { k: 'Core 1.5x',cagr: 5.77, eqv: 6.58, sh: 0.29, mdd: -29.3 }
+      ],
+      W6: [
+        { k: 'SPX',      cagr: 5.10, eqv: 5.22, sh: 0.22, mdd: -43.5 },
+        { k: 'US50/50',  cagr: 6.19, eqv: 6.19, sh: 0.27, mdd: -46.5 },
+        { k: 'Core 1.0x',cagr: 5.02, eqv: 6.21, sh: 0.27, mdd: -30.6 },
+        { k: 'Core 1.3x',cagr: 5.13, eqv: 5.81, sh: 0.25, mdd: -32.6 },
+        { k: 'Core 1.5x',cagr: 5.07, eqv: 5.47, sh: 0.23, mdd: -33.6 }
+      ]
+    };
+
+    let curP1Win = 'full_2006_2026';
+    function setP1Win(w, btn) {
+      curP1Win = w;
+      if (btn) {
+        btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+      }
+      renderP1aTable();
+      drawP1a();
+    }
+
+    function renderP1aTable() {
+      const rows = P1A_DATA[curP1Win];
+      const tbody = document.getElementById('p1a-tbody');
+      const refUs = rows[0];
+      tbody.innerHTML = rows.map(r => {
+        const hi = r.name.includes('K2A (50') || r.name.includes('70K2A+30A2 (1.0x)');
+        const shCls = r.sh >= refUs.sh ? 'text-[var(--success)] font-bold' : 'text-[var(--muted-foreground)]';
+        const eqCls = r.eqv >= refUs.eqv ? 'text-[var(--success)] font-bold' : 'text-[var(--muted-foreground)]';
+        const ratioStr = r.ratio ? `${r.ratio}% / −${r.drag}%` : '无融资';
+        return `<tr class="${hi ? 'soft-primary font-semibold' : ''}">
+          <td class="py-2 px-3">${r.name}</td>
+          <td class="py-2 px-3 text-right">${r.cagr.toFixed(2)}%</td>
+          <td class="py-2 px-3 text-right">${r.vol.toFixed(2)}%</td>
+          <td class="py-2 px-3 text-right ${shCls}">${r.sh.toFixed(2)}</td>
+          <td class="py-2 px-3 text-right ${eqCls}">${r.eqv.toFixed(2)}%</td>
+          <td class="py-2 px-3 text-right">${r.mdd.toFixed(1)}% / ${r.min100}万</td>
+          <td class="py-2 px-3 text-right">${ratioStr}</td>
+          <td class="py-2 px-3 font-sans">${r.note}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function drawP1a() {
+      const canvas = document.getElementById('p1aCanvas');
+      const { ctx, w, h } = setupCanvas(canvas, 250);
+      const fg = cssVar('--foreground'), muted = cssVar('--muted-foreground'), border = cssVar('--border');
+      const c1 = cssVar('--chart-1'), cGood = cssVar('--success');
+
+      const subset = P1A_DATA[curP1Win].filter(r => !r.name.includes('1.3x') && !r.name.includes('BM-'));
+      const padL = 128, padR = 46, padT = 16, padB = 26;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxX = 24;
+      const xOf = v => padL + plotW * (Math.min(maxX, Math.max(0, v)) / maxX);
+
+      ctx.strokeStyle = border; ctx.lineWidth = 1;
+      ctx.font = '12px sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [0, 6, 12, 18, 24].forEach(g => {
+        const x = Math.round(xOf(g)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.fillText(g + '%', x, h - padB + 6);
+      });
+
+      const rowH = plotH / subset.length;
+      const bh = Math.max(6, Math.min(10, rowH * 0.32));
+      subset.forEach((r, i) => {
+        const cy = padT + rowH * (i + 0.5);
+        // CAGR bar
+        ctx.fillStyle = c1;
+        ctx.fillRect(padL, cy - bh - 1, Math.max(2, xOf(r.cagr) - padL), bh);
+        // EqVol bar
+        ctx.fillStyle = cGood;
+        ctx.fillRect(padL, cy + 1, Math.max(2, xOf(r.eqv) - padL), bh);
+
+        ctx.fillStyle = fg; ctx.font = '12px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(r.name.replace(' (@5%息)','').replace(' (五腿10月线)','').replace(' (50美+50A防)',''), padL - 6, cy);
+
+        ctx.fillStyle = cGood; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(r.eqv.toFixed(1) + '%', Math.min(w - 42, xOf(r.eqv) + 4), cy + bh * 0.55);
+      });
+    }
+
+    function drawP1b() {
+      const wid = document.getElementById('p1b-world-sel').value;
+      const rows = P1B_WORLDS[wid];
+      const canvas = document.getElementById('p1bCanvas');
+      const { ctx, w, h } = setupCanvas(canvas, 250);
+      const fg = cssVar('--foreground'), muted = cssVar('--muted-foreground'), border = cssVar('--border');
+      const cGood = cssVar('--success'), cPri = cssVar('--primary'), cWarn = cssVar('--warning'), cBase = cssVar('--chart-2');
+
+      const padL = 78, padR = 54, padT = 20, padB = 26;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxX = 14;
+      const xOf = v => padL + plotW * (Math.min(maxX, Math.max(0, v)) / maxX);
+
+      ctx.strokeStyle = border; ctx.lineWidth = 1;
+      ctx.font = '12px sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [0, 3.5, 7, 10.5, 14].forEach(g => {
+        const x = Math.round(xOf(g)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.fillText(g + '%', x, h - padB + 6);
+      });
+
+      const rowH = plotH / rows.length;
+      const bh = Math.min(18, rowH * 0.42);
+      rows.forEach((r, i) => {
+        const cy = padT + rowH * (i + 0.5);
+        const col = r.k === 'Core 1.0x' ? cGood : (r.k.startsWith('Core') ? cWarn : (r.k === 'US50/50' ? cPri : cBase));
+        // EqVol bar
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.roundRect(padL, cy - bh / 2, Math.max(3, xOf(r.eqv) - padL), bh, 3);
+        ctx.fill();
+
+        ctx.fillStyle = fg; ctx.font = (r.k === 'Core 1.0x' ? 'bold ' : '') + '12px sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(r.k, padL - 6, cy);
+
+        ctx.fillStyle = col; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(`等波${r.eqv.toFixed(1)}% (Sh ${r.sh.toFixed(2)})`, Math.min(w - 135, xOf(r.eqv) + 6), cy);
+      });
+
+      ctx.fillStyle = muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('柱长 = 对齐 50/50 美股波动后的年化收益（Sharpe 越高柱子越长）', padL, 2);
+    }
+
+    // ==================== 第 2 节：3x3 互信息矩阵 ====================
+    const MATRICES = {
+      LV: {
+        rows: [
+          { name: '最高波动 1/3', vals: [37.66, 24.99, 37.35], meta: '波 25.9% · 尾亏 −10.2%' },
+          { name: '中波动 1/3',   vals: [31.11, 35.71, 33.18], meta: '波 21.4% · 尾亏 −8.6%' },
+          { name: '最低波动 1/3', vals: [29.22, 37.59, 33.19], meta: '波 16.6% · 尾亏 −6.8%' }
+        ],
+        note: '看明白了吗？最高波动 1/3 两极分化（37.7% 最惨、37.4% 最猛、仅 25.0% 在中间），最低波动 1/3 有 37.6% 集中落在中间一档！所以 LOWVOL 的 10.65 mbit 来自「预测分散度/尾部压缩」，不是因为低波平均赚得多。'
+      },
+      BP: {
+        rows: [
+          { name: '最贵估值 1/3', vals: [36.46, 25.00, 38.54], meta: '高弹性两极赌局 · 尾亏 −13.3%' },
+          { name: '中估值 1/3',   vals: [28.84, 37.36, 33.79], meta: '稳定居中 · 尾亏 −12.6%' },
+          { name: '最便宜 BP 1/3',vals: [30.68, 33.16, 36.16], meta: '赢面高于输面 · 尾亏收窄至 −11.1%' }
+        ],
+        note: '申万一级 BP 同样呈现完全相同的机理（8.85 mbit）：最贵板块下月大赚大亏扎堆（25% 在中间），而最便宜板块显著减少排倒数 1/3 的概率（30.7% vs 36.5%），且在 12 个月尺度拉出显著超额（留出段 IC +0.124）。'
+      },
+      MOM: {
+        rows: [
+          { name: '最弱动量 1/3', vals: [37.18, 30.55, 32.27], meta: '惯性走弱' },
+          { name: '中等动量 1/3', vals: [30.04, 36.70, 33.26], meta: '居中跟随' },
+          { name: '最强动量 1/3', vals: [30.65, 31.34, 38.01], meta: '主升集中 38.0%' }
+        ],
+        note: '12−1 是典型对角线（一阶均值）排序：最强 1/3 里 38.0% 继续排前 1/3，最弱 1/3 里 37.2% 继续排倒数，但总体信息量仅 5.14 mbit。'
+      }
+    };
+
+    function setMatrix(key, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+      }
+      const m = MATRICES[key];
+      const cellBg = v => {
+        if (v >= 36.0) return 'soft-primary font-bold text-[var(--primary)]';
+        if (v <= 26.5) return 'soft-warning text-[var(--warning)] font-semibold';
+        return 'bg-[var(--card)]';
+      };
+      document.getElementById('matrix-wrap').innerHTML = `
+        <table class="w-full text-xs border-collapse num">
+          <thead>
+            <tr class="text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <th class="py-1.5 px-2 text-left">信号分档</th>
+              <th class="py-1.5 px-2 text-center">下月倒数1/3 (输)</th>
+              <th class="py-1.5 px-2 text-center">下月中间1/3</th>
+              <th class="py-1.5 px-2 text-center">下月前1/3 (赢)</th>
+              <th class="py-1.5 px-2 text-left">结构指纹</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            ${m.rows.map(r => `<tr>
+              <td class="py-1.5 px-2 font-semibold">${r.name}</td>
+              ${r.vals.map(v => `<td class="py-1.5 px-2 text-center border border-[var(--border)] ${cellBg(v)}">${v.toFixed(2)}%</td>`).join('')}
+              <td class="py-1.5 px-2 text-[var(--muted-foreground)] font-sans">${r.meta}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('matrix-note').textContent = m.note;
+    }
+
+    // ==================== 第 2 节：多持有期 IC 图 ====================
+    const HORIZON_SERIES = [
+      { name: 'French 12-1 动量 (1927-2015)', vals: [0.0740, 0.1010, 0.1158, 0.0924], colorVar: '--chart-1' },
+      { name: '申万 L2 股息率 DY (2002-2019)', vals: [0.0327, 0.0555, 0.0674, 0.1045], colorVar: '--success' },
+      { name: '申万 L1 BP估值 (2020-26留出)',  vals: [0.0133, 0.0577, 0.0657, 0.1240], colorVar: '--primary' },
+      { name: 'French 行业估值 VALUE (1927-2015)', vals: [0.0024, 0.0179, 0.0340, 0.0465], colorVar: '--warning' },
+      { name: '申万 L2 异常换手 ABTURN (2020-26)', vals: [0.0395, 0.0636, 0.0355, -0.0048], colorVar: '--chart-5' }
+    ];
+
+    function drawHorizon() {
+      const canvas = document.getElementById('horizonCanvas');
+      const { ctx, w, h } = setupCanvas(canvas, 215);
+      const fg = cssVar('--foreground'), muted = cssVar('--muted-foreground'), border = cssVar('--border');
+      const padL = 42, padR = 16, padT = 18, padB = 48;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const minY = -0.02, maxY = 0.14;
+      const yOf = v => padT + plotH * (1 - (v - minY) / (maxY - minY));
+      const xLabels = ['1 个月', '3 个月', '6 个月', '12 个月'];
+      const xOf = idx => padL + plotW * (idx / 3);
+
+      ctx.strokeStyle = border; ctx.lineWidth = 1;
+      ctx.font = '12px sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0, 0.04, 0.08, 0.12].forEach(g => {
+        const y = Math.round(yOf(g)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(g.toFixed(2), padL - 6, y);
+      });
+      // zero dashed
+      ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle = muted;
+      const y0 = yOf(0);
+      ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+      ctx.restore();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = fg;
+      xLabels.forEach((lb, i) => ctx.fillText(lb, xOf(i), h - padB + 8));
+
+      HORIZON_SERIES.forEach(s => {
+        const col = cssVar(s.colorVar);
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        s.vals.forEach((v, i) => {
+          const x = xOf(i), y = yOf(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        s.vals.forEach((v, i) => {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(xOf(i), yOf(v), 3.8, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+
+      // Legend compact at bottom
+      ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      let lx = 6, ly = h - 14;
+      HORIZON_SERIES.slice(0, 3).forEach((s, idx) => {
+        const col = cssVar(s.colorVar);
+        ctx.fillStyle = col;
+        ctx.fillRect(lx, ly - 4, 10, 8);
+        ctx.fillStyle = fg;
+        const shortN = idx === 0 ? '美49动量' : (idx === 1 ? '申万L2股息' : '申万L1BP(20+)');
+        ctx.fillText(shortN, lx + 14, ly);
+        lx += Math.floor(w / 3.1);
+      });
+    }
+
+    // ==================== 第 3 节：引擎 ④ 图 ====================
+    function drawEngine4() {
+      const canvas = document.getElementById('engine4Canvas');
+      const { ctx, w, h } = setupCanvas(canvas, 190);
+      const fg = cssVar('--foreground'), muted = cssVar('--muted-foreground'), border = cssVar('--border');
+      const cGood = cssVar('--success'), cBad = cssVar('--error'), cWarn = cssVar('--warning');
+
+      const bars = [
+        { label: '海外33国恐慌60日(≤2015)', val: +7.10, sub: '胜率 68.4%' },
+        { label: 'A股恐慌60日(≤2015)',     val: -1.36, sub: '胜率 49.0% (P10 −29.6%)' },
+        { label: 'A股恐慌等企稳60日(≤15)', val: -0.06, sub: '仍 −46.4% 飞刀尾' },
+        { label: '申万赢家·非拥挤后6月超额', val: +2.31, sub: '12月 +3.68% (02-19)' },
+        { label: '申万赢家·拥挤后6月超额',   val: -1.47, sub: '两端相差 3.78 点' }
+      ];
+      const padL = 148, padR = 62, padT = 14, padB = 24;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxAbs = 8.5;
+      const xOf = v => padL + plotW * ((v + maxAbs) / (2 * maxAbs));
+      const x0 = xOf(0);
+
+      ctx.strokeStyle = border; ctx.lineWidth = 1;
+      ctx.font = '12px sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [-8, -4, 0, 4, 8].forEach(g => {
+        const x = Math.round(xOf(g)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.fillText((g > 0 ? '+' : '') + g + '%', x, h - padB + 5);
+      });
+      ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, padT); ctx.lineTo(x0, h - padB); ctx.stroke();
+
+      const rowH = plotH / bars.length;
+      const bh = Math.min(20, rowH * 0.56);
+      bars.forEach((b, i) => {
+        const cy = padT + rowH * (i + 0.5);
+        const xv = xOf(b.val);
+        const col = b.val >= 0.5 ? cGood : (b.val <= -0.5 ? cBad : cWarn);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.roundRect(Math.min(x0, xv), cy - bh / 2, Math.max(3, Math.abs(xv - x0)), bh, 3);
+        ctx.fill();
+
+        ctx.fillStyle = fg; ctx.font = '12px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, padL - 6, cy);
+
+        ctx.fillStyle = col; ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = b.val >= 0 ? 'left' : 'right';
+        ctx.fillText((b.val >= 0 ? '+' : '−') + Math.abs(b.val).toFixed(2) + '%', b.val >= 0 ? xv + 5 : xv - 5, cy);
+      });
+    }
+
+    function renderAll() {
+      drawP1a();
+      drawP1b();
+      drawHorizon();
+      drawEngine4();
+    }
+
+    renderP1aTable();
+    setMatrix('LV');
+    renderAll();
+    window.addEventListener('themechange', renderAll);
+    let rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
+  </script>
+</body>
+</html>
