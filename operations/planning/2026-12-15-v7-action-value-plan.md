@@ -1,6 +1,6 @@
 # V7 研究规划｜什么时候值得离开标普与纳指各半？
 
-**2026-12-16 · 方向收敛，未冻结。** 两份独立评审针对初稿，新增的时点归因和信号核对尚未独立复审。本次只复核旧目标、既有统计和交易约束，没有计算新的后续收益。
+**2026-12-16 · 方向收敛，未冻结。** 两份独立评审针对初稿，新加的外部项目核查、时点归因与目标回放尚未独立复审。只核查数据与行动，没有计算新的后续收益。
 
 **目标不降。** 只用 A 股场内 ETF 和公开金融数据，不加杠杆。完整账户要长期、稳定、大幅跑赢标普与纳指各半，还要值得放弃单持纳指或标普。保留既定 10% A 股卫星，在同一笔核心资金上比较各半持有（P）、宽基二选一（W）和扩大选择（R）。
 
@@ -13,6 +13,40 @@
 - [D56 与 D58](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/work_logs/2026-12-11-d58-attempt6-round2-run.md#L14-L25) 的旧 B 每年比各半多 6.63、6.74 点。第一轮去掉表现最好的两年，其余年度差的算术平均为 −3.10 点。右尾集中不等于策略无效，关键是能否在下一个事先未知的行情里也当上持有人。旧组合含 LOF 和 30% 卫星，不能移用到本轮。
 - [D63](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/work_logs/2026-12-14-d61-d63-factor-batches-and-menu.md#L49-L73) 从 49 个美国行业粗折至原可买池，分散约 1.5 点、集中约 2 至 2.5 点。这是已打折的量级，原对手为美国全市场。它没有测出纯 ETF 的 R−W，也没有证明能持续大幅超过 P。
 - [第一轮 B 目标](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/results/v7-preflight/sixth-b-core-picks.csv)里，纳指科技的 **63 条目标来自 13 次分仓转入，重叠或相接后只有两段**。按信号日计，分别为 2024-01-15 至 2025-05-19、2025-08-07 至 2025-12-05，右端不含。这是至少一份资金以它为目标的区间，实际持仓及两段是否相互独立均未知。
+
+### 外部项目给了哪两条可以动手查的线索？
+
+**先问进攻能否成立。** 旧池 516 条记录中有 320 条至多只有两只宽基。若只能在出现第三只 ETF 后才有优势，长历史就不能替它背书。保留 R−W 为主比较，同时优先把 W−P 这笔账算清。个人能长期等待、集中持有，优势能否兑现取决于集中在哪些时期。没有证据把某段历史的成本和行业偏离写成年超额的数学上限。
+
+**线索一 · 同样是领涨，有多少股票参与？** [行业广度研究](https://doi.org/10.1016/j.econmod.2020.04.006)考察了 64 个国家的市场和行业组合。[D38 第 32 项](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-11-16-d38-project-diagnosis-and-preflight.md#L170)数的是候选中有多少在上涨。这里数每只指数内部上涨和下跌的股票，先看同一时点两边的差。两者会给出不同判断。
+
+我从 [breadth-thrust-etf 的纳指 100 跟踪基金 CNDX](https://github.com/phuazz/breadth-thrust-etf/blob/68e1e770fa794a35a1f5f55af73bcf010f213862/data/constituents_cndx.json) 和 [标普 500 跟踪基金 CSP1](https://github.com/phuazz/breadth-thrust-etf/blob/68e1e770fa794a35a1f5f55af73bcf010f213862/data/constituents_csp1.json) 取周持仓。2018-01-05 至 2026-09-25 共 456 个周五，两份实际持仓日都等于目标日的有 **451 周**。逐周以交集代码数除以 CNDX 代码数，中位数 **82.5%**，范围 76.2% 至 87.3%。CNDX 独有代码数的中位数为 **18**。按证券代码计数，双股类分开。此数不代表市值重叠、相关系数或收益上限。
+
+**下一项进攻检验。** 在 12−1 领先幅度相近的时期，对照领先一方内部上涨参与度更高和更低时，W−P 相差多少。参与度先按各自上涨家数减下跌家数再除以有效家数来理解，同分和缺数分列。把共同成分的权重差、各自独有成分分开，防止把集中持有巨头的收益归给广度。共同成分不会自动抵消。若真正的赢家恰恰靠少数龙头，增加广度条件可能让我们提早下车。先查有多少可区分的时期、是否有当时权重、退市股和发布日期，再决定是否值得单独登记。只作候选解释，不改本轮信号，不拼分，预测暂记零。没有权重时不能把参与度低直接定性为龙头推动。
+
+[原项目](https://github.com/phuazz/breadth-thrust-etf/blob/68e1e770fa794a35a1f5f55af73bcf010f213862/scripts/compute_breadth.py#L512-L528)提供了按日期取历史名单的做法。两份文件为 2026-12-12 抓取的海外基金历史记录，不能证明当年公布时点，也不能替代境内成交或官方指数权重。只统计截至 9 月的名单，未使用该项目的价格、合成信号或交易结果来选择规则。正式研究须核对代码更名、重复使用和公开行情覆盖。不能用今天的名单倒填。
+
+**线索二 · 新买只买第一，原仓退到第二能否再等？** [美股行业模型](https://github.com/yuvipaloozie/Regime-Aware-Sector-Trading/blob/d65e6f103ceee28d43fd20cc9bf64b4c56c58760/regime_sector_rotation/src/model_strategy.py#L102-L122)按[配置](https://github.com/yuvipaloozie/Regime-Aware-Sector-Trading/blob/d65e6f103ceee28d43fd20cc9bf64b4c56c58760/regime_sector_rotation/config/settings.yaml)给旧仓多留一个名次，[A 股 ETF 代码](https://github.com/ZhuLinsen/daily_stock_analysis/blob/c3baa0690c4043e7ce240bda608554fa1d10d58c/src/core/etf_rotation.py#L255-L276)允许原仓得分略低。只借前一个动作，改为每份资金持有一只。每期沿用旧 A 榜，原方案取第一。另一条路径的上期目标若仍在本期合格前二且标的与产品都相同，就续持，否则取第一。无合格者两边都回 P。各自从上期目标出发。W 按原门槛至多一只合格，留到第二对它无效。
+
+| 旧榜与观察区间 | 两个非空目标互换次数，原方案 → 允许续持 | 目标不同的记录 | 其中双方均为 ETF |
+| --- | ---: | ---: | ---: |
+| D56 原始排序，全部 516 条 | 115 → 74 | 73 | 3 |
+| D56 自纳指科技上市起重置，150 条 | 42 → 34 | 6 | 3 |
+| D58 调整相对溢价后，同期重置，150 条 | 72 → 39 | 49 | 9 |
+
+D56 全段少了 47 次、另多 6 次，73 条分歧中 60 条续持普通纳指。假设四份等额、核心仓占九成、每次整份卖买，单边成本 0.05% 至 0.20%，则年费用差量级为 `41 × 0.9 × 2 × 单边成本 ÷ (4 × 10.75)`，约 **0.09 至 0.34 个百分点**。未计净额抵消、受阻、漂移或错过的涨跌。目标变化不等于成交，这笔钱不计入收益预测。
+
+**会误伤谁？** D56 中 2025-02-18 和 02-25 会留在纳指科技、放弃标普消费，08-29 却会留在标普消费、放弃纳指科技。D58 同期双方均为 ETF 的 9 条分歧，全部从纳指科技改为普通纳指，集中在 2024 年 1 至 4 月。两榜均含 LOF，也经过行业去重。它们只说明动作对排序很敏感，不能证明续持改善收益。**当前不加留仓条件，也不将溢价水平重新放进排名。**
+
+### 哪些外部结果值得借，哪些不能搬过来？
+
+| 证据 | 给 V7 的决定 |
+| --- | --- |
+| [美股行业轮动](https://github.com/David-Wu1119/quant-momentum-lab/blob/8ac42c4a5ddcc27265cc477eac59e973be2a5aae/README.md)作者报费后年化 10.0%，SPY 8.5%，行业等权 9.3% | 换成同一组行业的等权后，差距从 1.5 缩至 0.7 点。R 要与 W 和简单持有正面对比 |
+| [五只 ETF 机器学习项目](https://github.com/Thomas21422506/etf-ml-portfolio/blob/5ba7b283dfbf9d284030af6ac425dcb10dd9f645/README.md)披露单段夏普 1.48，四周动量 1.65，未计交易成本。[美股行业模型](https://github.com/yuvipaloozie/Regime-Aware-Sector-Trading/blob/d65e6f103ceee28d43fd20cc9bf64b4c56c58760/README.md)注明修正后尚未重现旧指标 | 用 AI 查时序、独立复算、找反例。策略保留简单对照，不拿项目自报数字预测本账户 |
+| [A 股换仓成本实现](https://github.com/zhuleimed/etf-daily-sync-and-backtest/blob/586bf3737261866337952fc0ead53b1f77081be0/strategies/momentum_rotation/engine.py#L581-L596)用历史动量差与摩擦占买卖总额的比例比较 | 保留换前算账，按原资金计两条腿。过去的涨幅差不能直接作下一期可赚价差 |
+| [Keller 系列与双动量](https://github.com/SimonKreis/keller-strategies/blob/0dcb9a777906c3153205a5ba98167f4dacd96e86/README.md)给出相对强弱和绝对趋势的对照 | 两只宽基同时下跌时 W 仍会选相对强者。国债或现金另立对照，连同错过反弹结算，不并入本轮选仓 |
+| [真实基金 FV](https://www.ftportfolios.com/Retail/etf/etfsummary.aspx?Ticker=FV)按相对强度挑五只行业 ETF。截至 2026-09-30 的十年净值年化 12.94%，标普 500 指数 15.33% | 可实际运行的轮动也会长期落后。产品、费用、对手不同。只作反例，不外推至 A 股 |
 
 ### 怎样区分长期偏爱科技和选对时点？
 
@@ -116,7 +150,11 @@
 
 ## 六、算一算需要多大的优势
 
-以账户年化多 2 个百分点做量级演示，沿用 [D56 的历史参照](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-11-d56-v7-attempt6-registration.md#L168-L175)。这不定义“大幅跑赢”。假设宽基倾斜和卫星暂时贡献为零，所有增量都靠扩大选择。设 q 为核心仓全年平均改投其他 ETF 的比例，g 为这部分资金的年化毛优势，N 为相对 W 多出的等值整仓换标的次数，c 为单边费率。按 [D38](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/reference/strategy-design-review.md#L28-L47) 对历史毛优势打五折，粗算账户年增量为 `0.9 × (0.5 × q × g − 2 × N × c)`。
+**宽基之间切换，要抓住多少次大分化？** 先用假设算清 W 的难度。每个分仓期初以各半为对照，选中一只相当于多押一半。把每次两只宽基随后收益率之差的绝对值相加，按四份资金等权、按年折算为 D，回 P 的期记零。选对那些期的绝对差之和占全部绝对差的比例记为 h。D 为零时无法靠方向赚钱，h 无定义。忽略漂移、复利、卫星和再平衡日差异，费前年贡献为 `0.9 × 0.5 × D × (2h − 1)`。这是简化对照，正式 P 仍按月初恢复权重。
+
+假设 D 为 24 点，账户每年额外付 0.2 点成本，为净赚 2 点超额，需要抓到约 **60.2%** 的分化幅度。若沿用历史毛贡献五折，则折前需抓到 **70.4%**。这两个数字都是情景值。判断正确的次数可以很少，错过几次大分化也足以抵消许多小胜。获准诊断后须同时报选对的次数、按幅度加权的比例、最大几次分化的贡献及单持纳指对照。
+
+**再看扩大选择。** 以账户年化多 2 个百分点做量级演示，沿用 [D56 的历史参照](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-11-d56-v7-attempt6-registration.md#L168-L175)。这不定义“大幅跑赢”。假设宽基倾斜和卫星暂时贡献为零，所有增量都靠扩大选择。设 q 为核心仓全年平均改投其他 ETF 的比例，g 为这部分资金的年化毛优势，N 为相对 W 多出的等值整仓换标的次数，c 为单边费率。按 [D38](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/reference/strategy-design-review.md#L28-L47) 对历史毛优势打五折，粗算账户年增量为 `0.9 × (0.5 × q × g − 2 × N × c)`。
 
 | 假设情景，均非收益预测 | 要贡献 2 点，原始年化毛优势 g 至少需要 |
 | --- | ---: |
@@ -140,6 +178,8 @@ N 按买卖合计除以二，换算到整份核心仓。在上表最后一行情
 | 证据边界 | 2006–2015 只查一致性。2016 至 2026 年 9 月已看过，另获授权后才做一次历史诊断。之后的数据逐项登记接触情况，未接触且在规则确定后取得的前向证据另存 |
 | 如获准诊断 | R≤W 时暂停扩大范围。R 胜 W 却不胜 P 时停止组合升级。若收益依赖一次溢价尖峰、不可执行交易或单一产品，停止相应的优势主张。若净值不胜而可兑现的溢价有贡献，单列产品层线索。R 胜 W 和 P 也只保留为待验证假设，不用旧收益单独启动开发或调参挽救 |
 
+**下一次独立评审放在可行性表与预测表齐备后、规则登记前。** 请 Opus 按原始行重算两条路径，核查 LOF 截断、费用、披露和成交时间。请 Neon 独立尝试用长期偏重纳指、共同龙头暴露或单次大行情解释增量，并指出哪条数据能推翻这个解释。两份先各自成稿，再合并分歧。若只有候选机制，没有可信的正贡献范围，保留“证据不足”。本次尚未交审。
+
 **后续方向由钱落在哪里决定。** 若收益主要来自续持，优先研究什么情况下少换一次有利。若换仓本身有增益，再检验事前可见的领先持续性是否比固定执行更有用。国债防守单独与留在宽基及持有现金比较，连同错失反弹一起结算。看到各期赢家后再给市场贴标签，无法证明自适应有用。
 
 ## 评审处理与复算依据
@@ -161,6 +201,8 @@ N 按买卖合计除以二，换算到整份核心仓。在上表最后一行情
 - Status: draft，独立评审后修订，未冻结
 - Source of truth: [AGENTS.md](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/AGENTS.md)、[第六次尝试](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/work_logs/2026-12-11-d56-attempt6-round1-run.md)、[D59](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-14-d59-v7-prototype.md)、[PR #408 评审](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/5e50c8ca650f4d215ffbf6f95bfca1732c31c730/operations/reviews/2026-12-15-v7-step1-exploration-and-step2-plan-review.md)
 - 复算固定在 #407 的 `6f30855157eec3a92231a0a3bee62f39e4cab57e`。从 [v6 附表 A](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/prereg/etf-multiasset-rotation-prereg-v6.md#L640-L655) 取 15 个美股族标的，并入 [EXTRA 六项](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/sixth.py#L42-L54)，按 [CARRIERS](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/anchor.py#L37-L45) 和 EXTRA.funds 找基金。[v3 登记表](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/config/v3/universe.toml) 各 execution 的 name、list_date 用于分类和上市日核查。[v4 类型列](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/config/v4/universe.toml#L4256-L4263) 对本次 14 只入选基金都写作 qdii_etf，其中 7 只是 LOF，不能直接据此筛选。
+- 留仓复算按第二节的两张原表及 [D58 A](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/results/v7-preflight/sixth-round2-a-picks.csv)、[D58 B](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/results/v7-preflight/sixth-round2-b-core-picks.csv)。按 phase、date 对齐，A 首位逐条等于 B，空行也核。每份首行取当期首选，不计切换。D56 四份按月末、第 5、10、15 日依次从 24、28、35、28 次变为 12、19、23、20 次。两路进出 P 各 21 次，另计。若逐期截断输入，末值须与原路径同日一致。D58 有 284 行的名额只设一个，不能观察第二名。故两轮另取 2023-08-08 起的共同窗口重置，四份分别 37、37、38、38 行，D58 名额均至少两个。比较目标是否不同时按同一期的两条路径看，比较换仓时按各自前后两期看。
+- 外部名单复核只用上述两个 JSON 的 snapshots。取两个日期键的交集，严格要求两侧 actual_date 都等于键。按 tickers 原样转集合，核数量等于 n_tickers。周占比逐周计算后取中位数。纳入 5 个回溯取值周时，中位数仍为 82.5%。两项目标表复算及持仓覆盖均未使用后续涨跌。
 - 对 B 表分 phase 按 date 排序，排除每份首行，512 对中 376 对目标不变、11 对从底座进入、10 对退回底座、115 对非空标的互换。后者按 ETF→ETF、ETF→LOF、LOF→ETF、LOF→LOF 分别为 22、33、28、32。限定两端均为 ETF 后，2016 年 1 次、2019 年 8 次、2025 年 13 次。月份按信号日期去重。
 - 236 条 LOF 中，162411 共 77 条，最晚 2023-03-07。161127 共 4 条，最晚 2023-06-21，[159502](https://www.szse.com.cn/disclosure/notice/fund/t20240105_605561.html) 于 2024-01-10 上市。其余 155 条来自 160140、161128、162415、162719、501225。按映射里每个标的最早 ETF 上市日累计，2、3、4、6、7、9 种敞口分别覆盖 320、46、13、7、3、127 条目标。
 - 本次只读 D56、D58 原有目标。对 159509 将每个信号日至同分仓下个信号日记为左闭右开区间，按日期合并重叠与相接区间。两轮每个信号日和分仓一一对应。所谓续持或转入均指目标变化，实际订单另核。
