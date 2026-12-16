@@ -4,29 +4,23 @@
 
 最终看完整账户能否长期、稳定、大幅跑赢标普与纳指各半，且值得放弃单持其中一只的简单做法。拿同一笔核心资金比较各半持有（P）、宽基二选一（W）和扩大选择（R），分清扩大选择、偏向科技、持续持有和产品溢价各贡献多少。
 
-## 一、QDII 溢价能留下多少钱？
+## 一、旧溢价规则能识别标普消费的异常吗？
 
-**场内能兑现的收益照实记。能否在下一轮继续赚到，另做判断。** [外汇额度约束可能限制申购和份额供给](https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-07-03/513220_20240703_TQDU.pdf#page=10)。溢价也会受供需、汇率和境内外交易时差影响。缺少当期证据时，不把所有价差归因于额度。
+**已有规则足以区分两类现象，但仅靠短期中位数会漏掉持续高溢价。** 这次沿用原决策，补查它在 V7 的适用范围。没有新增买卖阈值或基金名单。
 
-| 研究对象 | 12 月 16 日确定的处理 |
+| 已有依据 | 在本次研究里怎么用 |
 | --- | --- |
-| 纳指科技 159509、纳指 513100、标普 513500，以及全球芯片 501225 | 接受可成交的溢价变化对收益的贡献。基准里的溢价也保留，比较双方的增量。501225 是 QDII-LOF，保留在旧组合归因和产品案例中，纯 ETF 主比较不纳入 |
-| 标普消费 159529 的急升与坍缩 | 将短时冲高且无法兑现或随后回吐的账面超额列为虚假优势，预测中不给可重复的正贡献。若确实能在高位卖出，保留该笔一次性盈利。高溢价买入后遭受的损失全部保留 |
-| 其他产品或上述产品进入新阶段 | 同样查当时的申购限制、同类载体价差、持续时间、成交能力和风险公告。不能仅凭基金代码判定。无法确认的部分单列，暂不给正向预测 |
+| [D9-4](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-10-24-d9-phase2-decisions.md#L14) 与 [v3 事件清单](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/prereg/etf-multiasset-rotation-prereg-v3.md#L20) | 已撤销绝对溢价一票否决，且已将标普消费 159529 的脉冲与纳指科技 159509、全球芯片 501225 的结构性抬升分开。事件标签只用于复盘，后来的坍缩在买入时不可知 |
+| [D40-5、7、14](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-11-19-d40-v6-structure.md#L22-L31) 与 [v6 §2](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/prereg/etf-multiasset-rotation-prereg-v6.md#L148-L154) | 这是新买入时的载体检查。[代码](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/src/v6/execute.py#L13-L26)对自身常态偏离恰好 5 点仍放行，已持有者优先。原来的三等份、同指数替换和次日收盘成交条件与 V7 不同 |
+| [D58 第二轮](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-11-d58-v7-attempt6-round2-registration.md#L35-L40) 与 [D59 草案](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-14-d59-v7-prototype.md#L181) | 这里按相对两只底座多付的溢价重排强弱，续持也重排。[旧结果](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/work_logs/2026-12-11-d58-attempt6-round2-run.md#L49-L52)避开了 159529，也让 159509 落选 46 至 48 次，仍选中过比底座多付约 30 点的 501225。它回答的是排序问题 |
 
-[旧 D56 记录](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/work_logs/2026-12-11-d56-attempt6-round1-run.md#L36-L39)中，501225 期末溢价 34.4%，两只底座平均 12.7%。这是当时的溢价水平。159529 在 2025 年的买入溢价为 24% 至 47%，该产品对 B 美股部分累计贡献为 −17.8 点，包含标的本身的表现，不能全算成溢价损失。
+**标普消费的反例。** 旧 B 的 14 条 159529 目标中，按分仓找出 7 次由别的目标转入。用 v6 既有门槛逐条试算，只有 2 月 18、25 日超线，其余 5 次均未超线。2025 年 3 月 31 日，估算溢价仍有 **26.96%**，60 个有效观测的中位数却已升至 **33.93%**，偏离为 **−6.97 个百分点**。高溢价维持得够久，就会进入常态线。未超线只表示满足这一项条件，无法证明风险已解除。7 次属于同一产品的一段行情，不能估算命中率或成交损益。
 
-### 同一笔钱保留三种读数
+**本轮怎么衔接。** 第三节主比较固定 D56 的原始强弱，D40 另标新买入是否受限，D58 另列排序变化，彼此不叠加。要看每种处理拦下了哪些异常，又放弃了哪些可成交的机会。对照 159529 与 159509、501225、513100、513500 的申购限制、额度变化、同类价差及历史持续时间。核对 2024–2025 年 159509、159529 的临停和可交易时刻。四份资金分开标明续持与新增，固定底座不能暗换。无法核实的状态保留未知。
 
-1. **场内账户为主。** P、W、R 和对应单持均按实际可成交的人民币价格、分红、折算和费用记账。分列可按规则完成的卖出、期末仍持有的估值和受阻订单。历史模拟的可成交收益与真实成交记录分开。溢价已经在价格里，不再按买入溢价率扣一次。
-2. **净值用于归因。** 固定同一组决策、交易时点及期初资金，用同一估值时点的人民币基金净值重估各组。先拆底层指数回报差，再拆净值相对指数的跟踪差、场价相对净值的变化，成本单列。用逐段财富或对数分解对账，交互项、汇率和时间差无法分清时列残差。没有同步开盘净值时只报告收盘归因与隔夜残差，不把滞后净值当成开盘真值。净值优势消失时，保留可兑现的产品收益，单独判断选行业的能力。
-3. **回落压力。** 期末对各组未卖头寸同时试算维持现状、回到各自信号日前常态、回到零溢价。保持净值不变，列出 R−W、R−P 和完整账户优势还剩多少。已完成的交易不改写。对急升案例另列剔除整段后的差异，主账保留所有损益。预测只给事前有依据、跨独立时段可兑现的部分正贡献，压力下的损失保留。不能用事后高点作退出价。
+**收益沿用[已有评审的处理](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/reviews/2026-12-11-d56-d58-attempt6-review.md#L134)。** 纳指科技、全球芯片、纳指和标普的可兑现溢价贡献可以保留。全球芯片是 LOF，只作旧账归因及案例。标普消费冲高后回吐、无法兑现的账面超额不计为可重复优势。若已按规则卖出，保留一次性盈利，损失也全部入账。按相同决策和时点对照人民币场价与净值，逐笔拆出底层回报差、跟踪偏差、溢价变化和费用。没有同步开盘净值时单列时差残差。期末只对双方未卖出的头寸检验额外溢价回落，报告 R−W、R−P 和完整账户的变化。场价内已含的溢价不再扣一次。
 
-**防止事后挑案例。** 核查表按产品逐日记录公告生效时间、申购及限额、同指数其他产品、可见净值日期与汇率时点。拟用信号日前 60 个有效交易日的溢价中位数作常态参照，附历史分位和近 5 日变化，样本不足记未知。这是待登记的描述口径，不触发买卖。事后发生的坍缩只用于解释与压测。任何交易过滤规则都须在看收益前另行登记。
-
-**算例。** 单段无分红、无费用且时点一致时，场价收益为 `(1 + 净值收益) × (1 + 退出溢价) / (1 + 买入溢价) − 1`。假设净值涨 8%，溢价维持 5%，场价也涨 8%。由 5% 升至 10% 并能卖出，场价涨 13.14%。若以 35% 溢价买入、以 5% 卖出，场价跌 16%。这些是机制演示，单只产品的场价与净值之差还需减去基准对应的差额。
-
-## 二、先核查旧记录
+## 二、旧记录里有多少可选的 ETF？
 
 我把 [D56 第一轮 B 核心仓目标](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/results/v7-preflight/sixth-b-core-picks.csv) 与 [A 的前三名](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/results/v7-preflight/sixth-a-picks.csv) 按信号日和分仓对应，逐只核对产品类型及上市日期。两张表的第一名与基金代码在全部 516 处一致，含两表都没有合格候选的记录。
 
@@ -106,7 +100,7 @@ N 按买卖合计除以二，换算到整份核心仓。正式预测对每种载
 
 | 节点 | 交付与判断 |
 | --- | --- |
-| 现在 · 只查可行性 | 交 21 项映射、36 条回退对账、逐日候选与四分仓目标、失败订单、独立机会和换手成本预算。逐日截断未来不改今日决策。只读当时信息，不计算后续收益。无法排清关键缺口时暂停并列明影响 |
+| 现在 · 只查可行性 | 交 21 项映射、溢价与临停逐日核对、36 条回退对账、逐日候选与四分仓目标、失败订单、独立机会和换手成本预算。逐日截断未来不改今日决策。只读当时信息，不计算后续收益。无法排清关键缺口时暂停并列明影响 |
 | 预测表 | 扩大选择的保守净增量 R−W 须大于零。完整账户相对全额 P 的保守年增量须至少 1 个百分点，否则不投入完整开发。两条是研究投入门槛，不定义“大幅跑赢”。Owner 确认预测后再起草规则 |
 | 登记与验证 | 先用慢牛、急跌、慢熊、V 形反转、震荡和市场接力验证行为与现金守恒。补测双方同溢价、急升坍缩、卖出受阻、买入受阻和额度恢复。经设计评审后再申请冻结 |
 | 证据边界 | 2006–2015 只查一致性。2016 至 2026 年 9 月已看过，另获授权后才做一次历史诊断。之后的数据逐项登记接触情况，未接触且在规则确定后取得的前向证据另存 |
@@ -120,7 +114,7 @@ N 按买卖合计除以二，换算到整份核心仓。正式预测对每种载
 
 - [Opus · #409](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a0ed91d6b4c92a9e8bbe32db88f3c1057dbe6ef0/operations/reviews/2026-12-15-v7-action-value-plan-review.md)提出的门槛、36 条回退、溢价拆解、成本上限和停止线，见第一至三节、第五及六节。
 - [Neon · #408](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/21b3e7f7dfef45de75268170cccae0af1b23a356/operations/reviews/2026-12-16-v7-action-value-plan-review-neon.md)提出的集中度、剔除对照、单持、风险暴露及临停，见第二至四节。81% 仅描述旧榜的子集。
-- 12 月 16 日按 Owner 意见，场内溢价贡献分产品和阶段判断。净值对照负责解释来源，不能单独否决可兑现的溢价收益。标普消费的急升坍缩保留为风险案例。
+- 按 Owner 指引回查 D9、D40 和 D58。若净值对照不支持行业选择，就停止该项主张。另查可兑现的产品收益，不因净值对照落后而抹去场内贡献。
 
 <details>
 <summary>复算路径与版本信息</summary>
@@ -135,6 +129,8 @@ N 按买卖合计除以二，换算到整份核心仓。正式预测对每种载
 - 复算固定在 #407 的 `6f30855157eec3a92231a0a3bee62f39e4cab57e`。从 [v6 附表 A](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/prereg/etf-multiasset-rotation-prereg-v6.md#L640-L655) 取 15 个美股族标的，并入 [EXTRA 六项](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/sixth.py#L42-L54)，按 [CARRIERS](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/anchor.py#L37-L45) 和 EXTRA.funds 找基金。[v3 登记表](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/config/v3/universe.toml) 各 execution 的 name、list_date 用于分类和上市日核查。[v4 类型列](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/config/v4/universe.toml#L4256-L4263) 对本次 14 只入选基金都写作 qdii_etf，其中 7 只是 LOF，不能直接据此筛选。
 - 对 B 表分 phase 按 date 排序，排除每份首行，512 对中 376 对目标不变、11 对从底座进入、10 对退回底座、115 对非空标的互换。后者按 ETF→ETF、ETF→LOF、LOF→ETF、LOF→LOF 分别为 22、33、28、32。限定两端均为 ETF 后，2016 年 1 次、2019 年 8 次、2025 年 13 次。月份按信号日期去重。
 - 236 条 LOF 中，162411 共 77 条，最晚 2023-03-07。161127 共 4 条，最晚 2023-06-21，[159502](https://www.szse.com.cn/disclosure/notice/fund/t20240105_605561.html) 于 2024-01-10 上市。其余 155 条来自 160140、161128、162415、162719、501225。按映射里每个标的最早 ETF 上市日累计，2、3、4、6、7、9 种敞口分别覆盖 320、46、13、7、3、127 条目标。
+- 溢价复核用 [159529 场价](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/incoming/2026-10-24-qdii-nav-min/159529_px.json)第 3 列收盘价、[单位净值](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/incoming/2026-10-24-qdii-nav-min/159529_nav.json) DWJZ 与两只底座归档 K 线的共同交易日。按 [v3 取数时点](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/src/v3/premium/series.py#L11-L32)，用当日收盘价除以估值日不晚于 T−2 的最近净值再减一，取含当日最近 60 个有效值的中位数，套用 D40 的 5 点界限。2025 年 02-18、02-25、03-31、05-26、05-30、06-09、06-16 对应偏离为 +22.47、+9.93、−6.97、+2.22、−0.53、+1.14、−4.03 点。改用不含当日的前 60 个值，或改用截至 T−2 同日配对的收盘价与净值，七次判定均不变。未核对净值实际披露时刻，估算含市场时差，仅作信号日旁证。没有模拟替代成交或计算后续收益。
+- 为什么还要核时点？[D38 原统计](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight/qdii_premium_dev.py#L9-L18)用同日价格和净值，窗口含当日，其 [22 只样本](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/results/v6-preflight/qdii-premium.csv)未含 159529 或 501225。[另一分支的报告](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/aa2b8c3027492acdcf5e2d5886225afbe99abd37/scripts/v6_report/tradable_us.py#L44-L73)按估值日期向前填充，窗口排除当日且允许不足 60 个观测。正式核查要逐项验证公告可见时间、缺价、折算及窗口长度，不能直接拿报告序列下单。
 - 代码核查点包括 [期内第 k 日](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/anchor.py#L312-L320) 在短月份可能顺延到下月，以及 [缺少开盘价时沿用前收](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/sixth.py#L250-L260)。排期照录原始日期，另标日历异常。缺价回填对收益的影响尚未量化。
 
 </details>
