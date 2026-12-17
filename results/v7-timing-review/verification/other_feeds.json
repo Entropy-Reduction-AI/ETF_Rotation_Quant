@@ -1,0 +1,9 @@
+{
+  "gw": {
+    "repository_full_name": "nkonts/replication-the-virtue-of-complexity-in-return-prediction",
+    "path": "data/PredictorData2021 - Monthly.csv",
+    "ref": "40ab1c8b91a3053c25528f1326701fa38fd1b6a6"
+  },
+  "tb": "https://fred.stlouisfed.org/data/TB3MS",
+  "market": "https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a2fa724609c0dfa81b1460cc9731513f5d9c5081/data/market.sqlite"
+}

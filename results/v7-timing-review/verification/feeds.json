@@ -1,0 +1,52 @@
+{
+  "h3": {
+    "repository_full_name": "maaurocp/Trading_Protocol",
+    "path": "data/raw/fred_BAMLH0A0HYM2.csv",
+    "ref": "bf64e83fa4c2a6e72c37d3883476dc81bd9d2e31"
+  },
+  "h8": {
+    "repository_full_name": "virajparmaj/Macroeconomic-Regime-Analysis-Credit-Risk-Forecasting",
+    "path": "data/original/ICE BofA US High Yield Index Option-Adjusted Spread_BAMLH0A0HYM2.csv",
+    "ref": "a65852929fe58000adccd337a57e010de5998337"
+  },
+  "h0": {
+    "repository_full_name": "csaladenes/eco-archive",
+    "path": "BAMLH0A0HYM2.csv",
+    "ref": "3e2674491969a6e14f7e0a707f8e23861724e033"
+  },
+  "ht": {
+    "repository_full_name": "jacobazu/market-hub",
+    "path": "fred/BAMLH0A0HYM2.csv",
+    "ref": "df7ad829df97a1a4226a38e858311240b926e84f"
+  },
+  "ht2": {
+    "repository_full_name": "salmonmisosoup/leverage-dashboard",
+    "path": "data/fred_BAMLH0A0HYM2.csv",
+    "ref": "ead082117aa9ad0a8872d7c9841e9a73282708d0"
+  },
+  "vfitx": {
+    "repository_full_name": "jason4835/Market-Prediction-Bot",
+    "path": "data/prices/VFITX.csv",
+    "ref": "c8342caf78d9d9e524f9e7755b4bed23b5cd0713"
+  },
+  "ief2": {
+    "repository_full_name": "jason4835/Market-Prediction-Bot",
+    "path": "data/prices/IEF.csv",
+    "ref": "c8342caf78d9d9e524f9e7755b4bed23b5cd0713"
+  },
+  "SPY": {
+    "repository_full_name": "Entropy-Reduction-AI/ETF_Rotation_Quant",
+    "path": "data/research/country-etf/SPY.csv",
+    "ref": "17303ce3c21fefd361d250c38fbeb8359fc31d6e"
+  },
+  "QQQ": {
+    "repository_full_name": "Entropy-Reduction-AI/ETF_Rotation_Quant",
+    "path": "data/research/country-etf/QQQ.csv",
+    "ref": "17303ce3c21fefd361d250c38fbeb8359fc31d6e"
+  },
+  "hg": {
+    "repository_full_name": "Vishnutejas-2005/DA_Project",
+    "path": "BAMLH0A0HYM2.csv",
+    "ref": "6cf5b8b14fa6fd3b125110beab5b40433222c09f"
+  }
+}
