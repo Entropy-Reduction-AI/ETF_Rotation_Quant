@@ -1,0 +1,2 @@
+# Preserve archived UTF-8, BOM and line endings for byte-level verification.
+* -text
