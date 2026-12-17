@@ -1,23 +1,18 @@
-# V7 第 4 轮｜为换第一付的成本，有证据能赚回来吗？
+# V7 第 4 轮｜成本与有效证据复核
 
-2026-12-17 · Asia/Taipei · ETF_Rotation_Quant · v7-action-value-plan · 规划附件 · 研究负责人自核，待独立复核
+2026-12-17 · 复审后修订 · [Opus · #409](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a21553dd8e3073a1d49813dc8c69203d5faddfac/operations/reviews/2026-12-17-v7-independent-review-opus.md) 与 [Carbon · #408](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/baab168d65bb670c7abe861823e4a112475edaac/operations/reviews/2026-12-17-v7-independent-review-neon.md)。只更新规划证据与复算脚本，不修改历史报告和底库。
 
-**目前没有足够证据。** 保留“每次选第一”作原对照，暂不把“留第二”写进规则。费用确实少了，境内只找到高度重叠、对信号来源敏感的事例。美国行业的换位结果也不足以证明境内策略能赚到差额。独立复审准备完成 4/5。等 Owner 查看，第 5 轮未开始。
+**单月美国行业对照只证明费用会改变结论。** 原始名次、已持有产品、经济暴露和实际交易时间均需配对。三种行业划分里，换第一的毛差有正有负。行业与全市场之间的时点项有正证据，不能据此给境内宽基择时计入正收益。
 
 [主规划](./2026-12-15-v7-action-value-plan.md) · [第 3 轮结束时的版本](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a2fa724609c0dfa81b1460cc9731513f5d9c5081/operations/planning/2026-12-15-v7-action-value-plan.md) · [检验约定提交](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/commit/5eac4b6f8efa7e2a01c3f5058e1819292999bcfe) · [计算前更正提交](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/commit/685a326a792e0c196a6827d140b5f58d02620d66)
 
-## 一、逐步复核顺序
+## 一、输入和递推先过哪些检查？
 
-请每位评审各自从第 1 轮重做。先记录独立结果，再对照本表。若不一致，请给出最早差异的日期、输入列、期望与实得、连带影响。后续结论只能在其所依赖的步骤成立时保留。下列是自核范围，不代表另有评审人确认。
+1. 按[主规划](./2026-12-15-v7-action-value-plan.md)第 2 至 4 节先限 ETF，再排序。全期 515 个分仓决策。仍用原 D56 信号时滞与 200 万元门槛，流动性只看本产品最近 5 个有效成交日，不跨无行情日沿用资格。纳指科技前缀与原库分开读。净值不取上市前。缺美国 50 指数的决策按可核候选计算并标记，保留缺分产品的待查端点。
+2. W 取两宽基中过线者。R 取全池首位。H 在去重后前二保留原仓，含宽基。C 只允许原有额外产品这样做，且断言进入与离开额外产品的日期同 R。分仓只从自身前一目标递推。记录成交假设前先锁定订单差异。不把 P 当成一定能买的实盘回退。
+3. 跨月错误删除后，2026-01-23 第 15 日这一份的右端从 03-02 顺延至 03-20，下次拟执行从 03-03 移到 03-23。R 与 C 少一次重复分歧，分歧总日数没变。该份 R 由 513290 换入 159502 的时点确实改变，交易费笔数未变，溢价压力需要重算。
 
-| 步骤 | 复算入口和检查 | 对不上时先撤回什么 |
-| --- | --- | --- |
-| 1 对照 | 主规划第三节。P 为各半，W 只切换宽基，R 可选合格扩展 ETF，四份资金各自从 P 开始。重核 512 个信号日、516 条决策、4 个重合日，检查核心九成与全账户的分母 | 不能比较 R−W 或相对全额 P 的贡献。两种比较也不能直接相加 |
-| 2 载体 | 主规划第二、四、五节及末尾来源。按当时已上市且流动性过线的载体重建 2,611 天，核对代码、动量、每日 W 和 R。LOF 可作已登记的信号接续，不进入 ETF 订单。对照消费指数、主题回填与净值滞后 | 对应日期的排名和后续路径。不得以事后更有利的净值替换 |
-| 3 目标和费用 | 主规划第一、六节。先放宽全部留仓，再固定进出宽基日。分别核对 9 次推迟、917 个分仓日、27 与 15 次内部换仓及 20 期分歧。核查初始半份和费用分母 | 暂停“节约”的主张，先分开晚进与少换 |
-| 4 外部和成交 | 以下各表、三段代码。重建每月可见窗口和配对，先查数据与更正顺序，再查零费、两半段、删极值、固定仓及同风险反例。最后逐笔检查同一份资金的可用顺序 | 任何一步不支持，都不能将外部数字当作境内可兑现增量。缺报价只判未知 |
-
-**研究边界。** 外部检验按此前写入的约定。原约定把 10 行业列名 HiTec 写进 12 行业表。下载核对表头与 SIC 后、计算前已另行更正为 BusEq，未改样本。首条约定和更正均保留。归并分歧、筛出 5 次及替代净值传导是看过境内目标后的补充诊断，未事先锁定这些细分。没有读取 20 个分歧期的后续表现来判断输赢，没有调整业务代码、改变溢价规则或生成境内收益曲线。
+**研究边界。** 外部检验按此前写入的约定。原约定把 10 行业列名 HiTec 写进 12 行业表。下载核对表头与 SIC 后、计算前已另行更正为 BusEq，未改样本。首条约定和更正均保留。归并分歧、筛出 5 次及替代净值传导是看过境内目标后的补充诊断，未事先锁定这些细分。没有读取原 20 个或修订后 19 个分歧期的后续表现来判断输赢，没有调整业务代码、改变溢价规则或生成境内收益曲线。
 
 ## 二、原仓退到第二，换还是留？
 
@@ -50,42 +45,53 @@
 | 2 | −100.55 | −70.73 | −86.91 |
 | 3 | −108.18 | −64.79 | −88.66 |
 
-收费从零提高到单边 20 基点，差额均值再少约 40.21 基点。**只有最高费用档的区间全为负。** 零费和低费下仍允许换仓有益，不能宣称第二名有稳定预测力。不能把 84.41 基点当作少换一次必赚的收益，也不能乘境内的 12 次或 20 期。
+收费从零提高到单边 20 基点，差额均值再少约 40.21 基点。**只有最高费用档的区间全为负。** 零费和低费下仍允许换仓有益，不能宣称第二名有稳定预测力。不能把 84.41 基点当作少换一次必赚的收益，也不能乘境内的 12 次或 19 期。
 
-## 三、长期偏重一个行业，能解释多少？
+**跨行业表复查。** Opus 的 12、10、30 行业各有 146、154、155 个事件。零费差依次为 −44.2、+19.7、−24.1 基点，单边 20 基点时为 −84.4、−20.7、−64.6，只有 12 行业的该档区间全负。三套划分共用同一市场与年月，不能当三份独立证据。外部单月双边清仓，境内 C 可能只推迟卖出。对应判断限于成本敏感性。
+
+## 三、平均偏重、切换时点与再平衡费
 
 B 只用 BusEq 商业设备组合与 Mkt−RF 加 RF 的美国全市场。行业包括计算机、电子和软件等，全市场本身也含该行业。两者均非纳指或标普替身。动态组合把仓位放在动量更高的一边。w 为行业权重，d 为行业减市场的当月收益。比较每月恢复同一权重的静态配置。上表的 100% 指全仓 BusEq。
 
-- 相对各半，月均 10.941 基点分解为平均倾斜 −0.144 加切换时点 11.085。即 (E[w]−0.5)E[d] 加 E[(w−E[w])d]。样本中的正差不能全部归给静态倾斜。这里 w 均值仅 49.15%，和境内 W 的 78.83% 纳指目标明显不同。
+- 相对各半，月均 10.941 基点分解为平均倾斜 −0.144 加切换时点 11.085。即 (E[w]−0.5)E[d] 加 E[(w−E[w])d]。样本中的正差不能全部归给静态倾斜。这里 w 均值仅 49.15%，和境内 W 的 79.02% 纳指目标明显不同。
 - 75% 参照已看过的境内暴露取整，属于解释性对照。相对它只剩 6.74 基点，区间过零。相对全仓行业，前后段从 −2.96 转到 +8.03。不能认定动态方案稳定占优。
-- 反过来，按各段实际月超额波动率把四组都降到最小值，余款放 RF，相对 75% 和 100% 的区间都在零以上。相对各半的区间又跨零。这个结果支持继续区分风险和时点，不能充当事前交易方案。这里的事后风险比例、均值和美元收益均不得进入境内目标。
+- 反过来，按各段实际月超额波动率把四组都降到最小值，余款放 RF，相对 75% 和 100% 的费前区间都在零以上。相对各半的区间又跨零。这个结果支持继续区分风险和时点，不能充当事前交易方案。这里的事后风险比例、均值和美元收益均不得进入境内目标。
 
-## 四、回到境内，哪些决定真的可比？
+**新加的计费核对。** 127 次整仓切换，主费率单边 20 基点。每月平均切换费为 127 × 40 / 936 = 5.427 基点。固定权重也有股价漂移，每月底按两边交易额计下一期再平衡费。以期末行业权重与固定目标的绝对距离乘两倍单边费率，排除首次投入和末次清仓。此处用算术月均差的一阶费用近似，未重抽费后区间。下表单位为基点/月。
 
-H 为原仓仍在去重后前二就留，C 仅对扩展池原仓允许这样做。两者都只用于归因。原榜先筛合格，NBI 与 SPSIBI 同属生科只留更高一只。以下“原始第二”指过线后、行业去重前。各期按信号日至同分仓下一信号日前，最后截到 2026-09-30 之前。
+| 固定行业权重 | 费前差 | 仅扣动态费 | 对照自身费用 | 双方都扣费后的差 |
+| --- | ---: | ---: | ---: | ---: |
+| 50% | +10.941 | +5.514 | 0.262 | +5.776 |
+| 75% | +6.739 | +1.311 | 0.197 | +1.508 |
+| 100% | +2.536 | −2.891 | 0 | −2.891 |
+| 全段平均 49.145% | +11.085 | +5.658 | 0.262 | +5.920 |
 
-1. W、R、H、C 各有 152、190、166、166 条目标交易腿，初始调整等半份换出按半计，折整份单向换出为 64、83、71、71。每组均有 6 条原始成交额缺失或非正，不能据两套日线正开盘和成交量认定成交。W 在 2,611 天的日均纳指目标为 78.825%，末 991 天为 76.211%。
-2. H 推迟了全部 9 次进入，46 期共 917 个分仓日。C 与 R 的 9 次进入和 5 次退出日期、方向及代码完全相同，均偏离宽基 3,129 个分仓日。R 池内换 27 次，C 换 15 次。按 4.09 年、核心九成、四份等本金、单边 5 至 20 基点，名义节约每年约 0.066–0.264 个账户百分点。未计净额撮合、仓位漂移和成交失败。
-3. R 和 C 有 20 个分仓期的目标不同，385 个分仓日，重叠或相接合并后 202 个交易日。仅两段，分别为 [2025-03-07, 2025-04-22) 与 [2026-01-16, 2026-09-30)。各有 2 期和 18 期，后一段在样本末截断。两段也不假定相互独立。
-4. 20 期中 12 期从不同原仓出发，8 期从同仓分开。后者有 3 次是两只生科排在前面，原仓经去重才从第三变为第二。剩下 5 次更像外部事件，全部涉及 159509。20 期里常见的“留 159509、R 选 159502”有 15 期，恰为上述 12 加 3，严格可比的 5 次中没有这个方向。反向有 2 次。
-5. 单看 R 自己，卖出时原仓仍属去重后前二有 14 次。若直接按原始第二算则有 11 次，原 14 次扣去 4 次原始第三，再补上 2026-03-02 同属生科的 513290 换 159502。这个问题不要求 C 从同一原仓出发，不能拿 14 或 11 代替前述 8 或 5。
+复审摘要中 2.54 与 1.31 分属不同对照。本表按同一行扣费。平均权重由全样本反推，只作归因。三种行业表的时点项是 +11.1、+11.9、+16.9 基点/月，均为费前。12 行业为本次复算，10 和 30 行业数字取自 [Opus 原表](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a21553dd8e3073a1d49813dc8c69203d5faddfac/operations/reviews/2026-12-17-v7-independent-review-opus.md)。时点协方差为正与“控制偏重后净优势不足”可以同时成立。
 
-**追加反证。** 沿用上一版已列的生科、油气替代信号，改用 159502、159518 自身净值，沿用两日滞后、相同载体资格和缺数处理。直接换了 6 条 R 目标，均转向 159502，分别是 2026-01-09、01-23、03-31、04-08、06-22、06-30。重新递推 C 后，20、8、5 变成 21、6、3。按信号日、分仓、原仓、拟换入代码同时匹配，交集只有 2 次。只验证信号敏感性，不选看起来表现好的数据源。
+**更接近宽基的例子。** 按 [Carbon 复审及脚本](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/baab168d65bb670c7abe861823e4a112475edaac/operations/reviews/2026-12-17-v7-independent-review-neon.md)复核原有两个起点和 2022-08-26 同一终点。使用 SPY、QQQ 美元复权数据和原型分仓，单边 20 基点。静态比例每月重置，并非零交易。下表为该外部样本的复合年化百分比，与上表频率、比较物不同。
 
-| 信号日 | 分仓 | 原仓 | 换入 | 原口径可比 | 替代口径可比 |
-| --- | --- | --- | --- | --- | --- |
-| 2025-03-07 | 第5日 | 159509 | 513850 | 1 | 1 |
-| 2025-03-21 | 第15日 | 159509 | 513850 | 1 | 1 |
-| 2026-01-09 | 第5日 | 159509 | 159502 | 0 | 1 |
-| 2026-01-23 | 第15日 | 159509 | 513290 | 1 | 0 |
-| 2026-06-22 | 第15日 | 159502 | 159509 | 1 | 0 |
-| 2026-06-30 | 月末 | 159502 | 159509 | 1 | 0 |
+| 起点 | 各半 | 固定 75% QQQ | 动态 W | W 减固定 | 解读 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2000-03-31 | 6.127 | 5.815 | 6.328 | +0.51 点 | W 平均纳指目标约 66.85% |
+| 2007-06-29 | 11.494 | 12.786 | 12.262 | −0.52 点 | W 平均纳指目标约 81.95%，零费差约 +0.03 点 |
 
-1 表示该口径下满足同仓分开且去重前原仓恰是第二。保留的两次都是 2025 年 3 月纳指科技换美国 50。**要证明普遍的换位优势，至少要有不依赖 159509、不同阶段并且可执行的其他例子。现有样本做不到。**
+起点相互嵌套，没有两份独立样本。2007 起胜各半却输固定偏重，足以阻止把 W−P 全部归于择时。未重做整套行业和 QDII 发行映射池。复审中的同波动、删最好年份和按事后发行清单选样只作反证，不向境内迁移点数。
+
+## 四、真正能比较的境内选择有几次？
+
+| 统计对象 | 结果 | 限制 |
+| --- | --- | --- |
+| 从 R 自身上一仓看 | 14 次旧额外产品能留在去重前二，其中原始第二 10 次 | 不等于 C 此时持有同一只 |
+| R、C 按各自历史递推 | 分歧 19 期，11 期延续，8 次从同一原仓开始 | 后续分歧不可再当新实验 |
+| 同仓开始的 8 次 | 3 次靠同业去重，5 次原始排名就是第二 | 只剩 5 次。3 次原仓是纳指科技，另 2 次换回纳指科技 |
+| 合并跨分仓重叠 | 385 个分仓日，202 个去重交易日。2025-03-07 至 04-22、2026-01-16 至 09-30，右端不含 | 仅两个连续区间，后一段在截止日截断 |
+| 生科、油气换用 ETF 自身净值 | 6 条 R 目标改变，R 与 C 分歧 20 期，6 次同仓起始，3 次原始第二 | 两套口径共同保留 2025-03-07、03-21，替代口径新增 2026-01-09 |
+
+H 推迟 9 次入场，66 期合计 1,327 个分仓日。C 只在额外产品内减少 12 次切换。名义年节省按 12 × 0.225 × 双边费率 / 4.09 算，为 0.066 至 0.264 个账户百分点。对照[第 5 轮](./2026-12-17-v7-round5-budget.md)的溢价收敛压力，无法预先给少换计入净优势。
 
 ## 五、把目标翻译成订单后，哪里可能出错？
 
-两条路径共有 80 笔相同名义换仓。有差异的 16 个拟执行日中，13 日只有 R 换，1 日只有 C 换，2 日都换但卖出的基金不同。下表列 18 笔，每一行都假定此前动作已完成。若上次未成交，需按真实库存递推，后来的相同订单也不能直接对消。2025 年 8 月标普消费的四次拟卖出都在相同订单中，详见主规划第四节。
+两条路径共有 74 笔相同名义换仓。有差异的 16 个拟执行日中，13 日只有 R 换，1 日只有 C 换，2 日都换但卖出的基金不同。下表列 18 笔，每一行都假定此前动作已完成。若上次未成交，需按真实库存递推，后来的相同订单也不能直接对消。2025 年 8 月标普消费的四次拟卖出都在相同订单中，详见本节下方。
 
 | 拟执行日 | 分仓与路径 | 卖出至买入 | 卖方开 | 买方开 | 买方日低至日高 | 停至 10:30 的证据 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -98,7 +104,7 @@ H 为原仓仍在去重后前二就留，C 仅对扩展池原仓允许这样做�
 | 2026-01-26 | 第15日 R | 159509 至 513290 | 2.2 | 1.535 | 1.517 至 1.538 | [159509 公告全文](https://www.igwfmc.com/upload/20260126/20260126083631408.pdf) |
 | 2026-02-02 | 月末 R | 159509 至 159502 | 2.179 | 1.273 | 1.257 至 1.28 | [159509 报载摘录](https://epaper.cs.com.cn/zgzqb/html/2026-02/02/nw.D110000zgzqb_20260202_4-A12.htm) |
 | 2026-02-09 | 第5日 R | 159509 至 159502 | 2.131 | 1.283 | 1.279 至 1.288 | [159509 公告全文](https://pdf.dfcfw.com/pdf/H2_AN202602081819825036_1.pdf) |
-| 2026-03-03 | 第15日 R | 513290 至 159502 | 1.517 | 1.287 | 1.273 至 1.287 | 待核 |
+| 2026-03-23 | 第15日 R | 513290 至 159502 | 1.397 | 1.229 | 1.208 至 1.229 | 待核 |
 | 2026-04-01 | 月末 R | 159502 至 159509 | 1.297 | 1.982 | 1.97 至 2.011 | [159509 公告全文](https://pdf.dfcfw.com/pdf/H2_AN202603311820916888_1.pdf) |
 | 2026-04-09 | 第5日 R | 159502 至 159509 | 1.32 | 2.087 | 2.067 至 2.096 | [159509 公告全文](https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-04-09/b29fb68d-2334-4e5d-966e-ec69747cdeea.PDF) |
 | 2026-04-23 | 第15日 R | 159502 至 159518 | 1.384 | 1.145 | 1.141 至 1.198 | 待核 |
@@ -111,9 +117,27 @@ H 为原仓仍在去重后前二就留，C 仅对扩展池原仓允许这样做�
 159509 相关的 15 个差异日中，2026 年的 11 日查到停至 10:30 的线索，8 日核到公告全文，另 3 日分列摘录、转载、报道。后者不升级为一手证据。2025 年 4 日对 159509 的具体开盘时刻未核实。2025-04-09 的公告只覆盖买方 159529。某一侧有公告不代表另一侧也延后。公告计划、实际首笔和本人能成交的时点要分开。
 
 - [深交所交易规则第 4.2.1、4.2.2 条](https://docs.static.szse.cn/www/lawrules/rule/stock/trade/W020230217564423808793.pdf)按当日首笔确定开盘价。[证券经纪业务管理办法](https://www.csrc.gov.cn/shanghai/c105565/c7282812/7282812/files/%E9%99%84%E4%BB%B61%EF%BC%9A%E3%80%8A%E8%AF%81%E5%88%B8%E7%BB%8F%E7%BA%AA%E4%B8%9A%E5%8A%A1%E7%AE%A1%E7%90%86%E5%8A%9E%E6%B3%95%E3%80%8B.pdf)要求核查资金与证券是否充足。规则不能代替具体券商的可用时间记录。
-- 预有足额现金，或卖款在买方竞价可用，保留开盘成交可能。否则要在卖款可用后重新取价。同一场竞价不预支本次卖款。无卖出成交则保留原仓，部分成交按实际份额记，卖出已成而买入未成则记可用或待到账现金。缺记录标未知，不擅自记成持有、空仓或成交。
+- 原开盘双边估价如预有足额现金，或卖款在买方竞价可用，保留开盘成交可能。否则要在卖款可用后重新取价。同一场竞价不预支本次卖款。无卖出成交则保留原仓，部分成交按实际份额记，卖出已成而买入未成则记可用或待到账现金。缺记录标未知，不擅自记成持有、空仓或成交。
 - 2026-01-26，513290 的日低和日高相对开盘仅提供 −117.26 到 +19.54 基点的全天边界。它们可能早于卖出，不能取中点或极值代替买价。2026-04-23，两条路径都拟买 159518，卖出标的不同，资金到位先后可能改变实得份额。
 - [核过的公开分钟资料覆盖表](https://huggingface.co/datasets/neigezhu/china-etf-1min-ohlcv/blob/main/metadata/coverage_by_instrument.csv)不含所需的 159509、159529、513100。[其他历史数据服务](https://docs.zhundata.cn/hist-data-cloud.html)未取得相应数据。没有可匹配的成交回报与资金可用记录。分钟线最多可近似时段，不能还原排队与本人实际成交。D40 与 D58 继续分列，不新增黑名单。
+
+下列开盘价仅用于核验交易顺序和旧估价边界。现行规划采用下一交易日实际开盘卖，尾盘按资金安排买。14:56 只用于合成示例，真实制度按[第 5 轮附件](./2026-12-17-v7-round5-budget.md)分开。
+
+### 2025 年标普消费的 4 次买入和 4 次卖出
+
+按原 R 目标，先假设前一动作已完成。17 个相关日期中，4 次拟转入、9 次拟续持、4 次拟转出。对 159529，17 日的原始和后复权日线都有正开盘价和成交量。14 日已核公告原文，另 3 日有新摘录，仍标明核验层级。
+
+| 执行日和公告 | 当日安排 | 如何记账 |
+| --- | --- | --- |
+| [04-01](https://epaper.stcn.com/att/202504/01/ZQ01B085-HF_eBook.pdf)、[04-09](https://epaper.stcn.com/pic/202504/09/896d49c4c2a71921747ba949fc3e9366.pdf#page=6)、[05-27](https://static.cninfo.com.cn/finalpage/2025-05-27/1223681690.PDF)、[06-17](https://epaper.stcn.com/att/202506/17/ZQ17B060-QX_eBook.pdf) | 159529 均公告开市停牌至 10:30 | 第一笔拟卖 159509，后三笔拟卖 513850。若卖出先完成且款项及时可用，可参加 159529 的复牌竞价。保留 4 次目标，不假定卖方均早开或买单必成 |
+| [05-06](https://epaper.stcn.com/pic/202505/06/4d5d41ba2ea324fcfb3cb390e24ec2c2.pdf)、[05-13](https://epaper.stcn.com/att/202505/13/ZQ13B124-GW_eBook.pdf)、[06-10](https://epaper.stcn.com/att/202506/10/ZQ10B067-MM_eBook.pdf)、[06-24](https://www.igwfmc.com/upload/20250624/20250624083926918.pdf)、[07-01](https://epaper.stcn.com/pic/202507/01/8a2c6e550e728c0e0423f32b6ef48af3.pdf)、[07-08](https://epaper.stcn.com/att/202507/08/ZQ08B084-MM_eBook.pdf) | 6 日均公告停至 10:30 | 已持有且份额不变就无新订单。未买到的分仓按当时库存另算 |
+| [06-03](https://static.cninfo.com.cn/finalpage/2025-06-03/1223732573.PDF)、[07-15](https://static.cninfo.com.cn/finalpage/2025-07-15/1224162091.PDF)、[07-22](https://static.cninfo.com.cn/finalpage/2025-07-22/1224235810.PDF) | 12 月 17 日研究记录引三份公告第 1 页，均写停至 10:30。本轮尚未独立调回这三份原文 | 同属续持。公告生成时间不作公众可见时间，公告计划不代替逐笔成交 |
+| [08-01](https://static.cninfo.com.cn/finalpage/2025-08-01/1224352970.PDF)、[08-08](https://epaper.stcn.com/att/202508/08/ZQ08B087-HF_eBook.pdf)、[08-15](https://epaper.stcn.com/att/202508/15/ZQ15B011-HJ_eBook.pdf)、[08-22](https://epaper.stcn.com/att/202508/22/ZQ22B218-BB_eBook.pdf) | 159529 均公告停至 10:30 | 首次拟换 513100，后三次拟换 159509。若靠卖款买入，不能直接套用目标基金更早或同场的开盘价 |
+
+**8 月 22 日是同场竞价的例子。** 纳指科技在 [8 日](https://pdf.dfcfw.com/pdf/H2_AN202508071723176264_1.pdf?1754644900000.pdf=)与 [15 日](https://www.igwfmc.com/upload/20250815/20250815084301206.pdf)的公告只提示溢价风险，保留临停可能。[22 日](https://epaper.cs.com.cn/zgzqb/images/2025-08/22/B028/zqB02822.pdf)与标普消费均公告停至 10:30。若两只同场撮合，已备好现金才可能同时参与两只基金的开盘竞价。仅依靠这次卖款时，买入需另取稍后报价。即使普通交易日也按相同原则核实，不能默认无现金账户两边都拿到开盘价。
+
+以 08-22 为例，159529 原始开盘 1.485 元，159509 开盘 1.850 元，后者全天价格区间为 1.830 至 1.864 元。若当天确有买入，成交价相对开盘的算术范围为 −108.11 至 +75.68 个基点。上下界可能发生在可下单之前，严禁选作成交价。其余交易时刻仍缺证据，不能把全天区间当滑点估计。
+
 
 ## 六、从空目录复算
 
@@ -127,32 +151,39 @@ for tag in ('external.py', 'check_external.py', 'domestic.py'):
     part = md.split('<!-- source '+tag+' -->\n', 1)[1]
     fence = chr(96)*3
     code = re.match(fence+r'python\n(.*?)'+fence, part, flags=re.S).group(1)
-    Path(tag).write_text(code, encoding='utf-8')
+    Path(tag).write_bytes(code.encode('utf-8'))
 ```
 
 - 从 [12 行业 ZIP](https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp/12_Industry_Portfolios_CSV.zip) 与 [三因子 ZIP](https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip) 取原名文件。比对[更正记录](./2026-12-17-v7-round4-industry-correction.md)中的 ZIP 哈希。两表分别只取首个月表至 200512，字段去空格、逗号拼接、每行 LF。代码核对此段 SHA256。原件在线更新后，若 ZIP 不同但前缀相同，只可称样本内容相符。前缀改变则停止精确复现，另列版本差异。未把原始数据放入仓库。
 - 将 [Git LFS 行情库](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a2fa724609c0dfa81b1460cc9731513f5d9c5081/data/market.sqlite)真文件放为 `market.sqlite`，349163520 字节。[消费指数原始归档](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a2fa724609c0dfa81b1460cc9731513f5d9c5081/incoming/grok-d37-index-20261116/d37-longhist-20261118/theme-SP5CSSUP-ft-usd-pr-daily-20221125-20261116.csv)存为 `sp5.csv`。哈希写在代码里。信号读至 2026-09-30，只核拟执行日原始开高低和成交字段，不结算持仓收益。
+
+- 从 [FRED 对应序列](https://fred.stlouisfed.org/data/NASDAQNDXTMC)或[CSV 导出](https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQNDXTMC)取得 `NASDAQNDXTMC.csv`，表头为 `observation_date,NASDAQNDXTMC` 或 `DATE,NASDAQNDXTMC`。保留 2022-03-21 至 2026-09-30 的全部观察，节假日空或点号跳过。脚本核对 198 行前缀的规范化哈希、939 个重叠日和误差，禁止回填指数发布日前的回算值。
 - 依次执行 `python external.py`、`python check_external.py` 和 `python domestic.py`。第二套算法用滚动对数与历年出现次数，第一套用连乘与实际抽样拼接。146 条月份及行业、438 个配对值和 60 个汇总值均吻合至 CSV 舍入误差，汇总最大绝对差低于 0.0000005。两套算法共享数据与问题定义，无法排除共同误解。
-- 可选的五张 v7 表仅作上轮输出对照。缺表时打印跳过，原始重建仍运行。每日和分仓的规范摘要应分别为 `3d6a94c5015ae9566f01f5986033f8d80c7d5e024742c37dd38c987f91d51168`、`1efc6dc2da0e257a01d1782d4cf5e45adb2eaa6fd4f985df1bd21af502d3369b`。复算时应另核历史披露时点、主题指数回填、指数与 ETF 跟踪差异、腾讯减法复权和份额折算假跳空。数值复现不解决这些问题。
 
-| 输出或可选对照 | SHA256 |
-| --- | --- |
-| r4-domestic.csv | `6dda4544336cf8c8b8715dbffa5827c5a4cc115711f4e01308b53c391a385ed4` |
-| r4-episodes.csv | `1f7e2d1f0a1941b7e84dec3af54720a698257a72823c595ac4a84ae56511b6ca` |
-| r4-estimates.csv | `eab9174bf39c524db1a336c75ae744afad703ea537c2d852d14863d5d9a05071` |
-| r4-events.csv | `b440a31eea9627dd35c564c853a18712775c5a92016a88a115a5f48bc7d2d232` |
-| r4-legs.csv | `5191d9f8dc6bc15ab3c713d118aafb1a351e9329c5724273e52cc9a676ae8837` |
-| r4-orders.csv | `1e377c7c7c6ad755f31b20077e727c66114238a92d8f9bd4dae657c86715b61a` |
-| r4-quotes.csv | `79c8886f9fac2660503ba438894c2236bc334515468562fecc2c18348ca80da0` |
-| r4-sensitivity.csv | `5b643987b07de904dfedb9508e98c95170e1f2e5a1db6c69f98555f041922a04` |
-| v7-candidates.csv | `b2bc31015935eec6ba2dad041240e6f1b2e1faf0ab618581182b14f223dadb77` |
-| v7-clock.csv | `aa47ab8fe47b9a74af636a737315b4ba059b662c4adbad025fc2b76f015e076c` |
-| v7-decisions.csv | `4dd328a3d3f665da3856f31f0ce4666bbc78628320c335a589eb35f579e7158f` |
-| v7-entry.csv | `1a150084342b5e3809a11e18c93e52a1634563e6f511693174c01838f2c6e1a1` |
-| v7-targets.csv | `e12332fe4c41bab109f4ee234457a46e6a3f555b98a35f59f1520b609b77e6b0` |
+新加的扣费表核对 127 次切换、固定权重漂移和费前恒等式。独立算法复核只覆盖原 A、B 费前分解和 A 三档成本。未把新表称为外部复审通过。复算附件只供审阅，建议使用 LF 换行，不能关闭断言。输出为带 BOM 的 UTF-8 CSV，记录以 CRLF 结束。
 
-<details>
-<summary>external.py</summary>
+| 文件 | 记录数 | SHA-256 |
+| --- | ---: | --- |
+| fix-amount.csv | 47 | `f2d97aa564f8a26cf7bbe312dc60198bed22d29ddc1983edab6624f0408fbd86` |
+| fix-conflict.csv | 5 | `fb9938669f486cdf6e8f052ea77f5558ea59247798573219859229cf74851b4e` |
+| fix-delay.csv | 9 | `ebf4726665ab70d003df1a97d0e23f03b2aaa7117aa03519b3e4ebe0ee28e004` |
+| fix-french.csv | 12 | `af07cd500bfbbc18780787de88ec4d2f1398dd7a43a59078d45ff61347e063f7` |
+| fix-noquote.csv | 9 | `86aabebd07e34d21fdd8d306eea267477460d340f28b4d07665a4b14ed296d01` |
+| fix-scope.csv | 3 | `bc701a78ec4421d23bdcccfe7f068690af5b8b126fa7d39b2c967e951f31adbc` |
+| fix-steps.csv | 515 | `c54b4553610c6991b5b4906525a4768a6d707b9d5dbaf3c47cfa3e1e3bc9b23f` |
+| fix-usa50.csv | 48 | `ed41d12aa500c07bf9741dbe0072df213d72d4117227ed58cc2d36cce47ebecc` |
+| r4-domestic.csv | 19 | `7fe37667c3072e6748bf78e99a1b380c76070cd4490a227e3405739555e3bdfa` |
+| r4-episodes.csv | 14 | `1f7e2d1f0a1941b7e84dec3af54720a698257a72823c595ac4a84ae56511b6ca` |
+| r4-estimates.csv | 12 | `eab9174bf39c524db1a336c75ae744afad703ea537c2d852d14863d5d9a05071` |
+| r4-events.csv | 146 | `b440a31eea9627dd35c564c853a18712775c5a92016a88a115a5f48bc7d2d232` |
+| r4-legs.csv | 626 | `f0bf42c6dec13d215a850dbed42ff4c00ba00cf22938055c421b4aadedcea70d` |
+| r4-orders.csv | 16 | `3911e487d59649d17d775f2cf6eafb9736642179ba0e5e766bc6ef6cc6ce31bc` |
+| r4-quotes.csv | 18 | `1747bbb4acf48f343e948c988b0b338aa2325cc743a565c8c744de58804c9b82` |
+| r4-sensitivity.csv | 6 | `5b643987b07de904dfedb9508e98c95170e1f2e5a1db6c69f98555f041922a04` |
+
+## 七、复算源码
+
+### 12 行业与成本
 
 <!-- source external.py -->
 ```python
@@ -255,12 +286,26 @@ rep=np.vstack([np.stack(sample((12*b[:,:,None]+np.arange(36)).reshape(len(b),936
 lo,hi=np.quantile(rep,[.025,.975],axis=0,method='linear')
 print('intervals',np.round(np.stack([lo,hi],axis=1),3))
 save('r4-estimates.csv','量_月均bp或权重pct 全段 前39年 后39年 区间低 区间高',[[key]+[round(float(x),6)for x in vs] for key,*vs in zip(labels,*values,lo,hi)])
+
+# Post-review cost reconciliation on the same fixed 936 months. Keep the
+# original gross intervals intact. First allocation and final liquidation excluded.
+switches=int(np.abs(np.diff(weight)).sum())
+assert switches==127
+audit=[]
+for t,k in [('half',.5),('75',.75),('100',1.),('mean',float(weight.mean()))]:
+    gap=pair[18:,1]-pair[18:,0]
+    gross=float(np.mean((weight-k)*gap)*10000)
+    assert abs(gross-values[0][labels.index('B_'+t if t!='mean' else 'B_time')])<1e-8
+    # Fixed weight restored monthly. Two-way drift turnover, no transaction if k=1.
+    before=k*(1+pair[18:-1,1])/(1+pair[18:-1,0]*(1-k)+pair[18:-1,1]*k)
+    for bp in [0,5,20]:
+        drag=2*bp*switches/len(weight)
+        passive=2*bp*sum(abs(before-k))/len(weight)
+        audit.append([t,bp,*[round(float(v),6) for v in (gross,drag,passive,gross-drag,gross-drag+passive)]])
+save('fix-french.csv','静态对照 单边bp 费前差 动态费 对照再平衡费 仅扣动态费 双方扣费差',audit)
 ```
 
-</details>
-
-<details>
-<summary>check_external.py</summary>
+### 事件与区间交叉核对
 
 <!-- source check_external.py -->
 ```python
@@ -319,12 +364,12 @@ z=np.vstack((out[:3],np.percentile(out[3:],[2.5,97.5],axis=0))).T
 diff=np.max(abs(z-pd.read_csv('r4-estimates.csv').values[:,1:].astype(float)))
 assert diff<.0000006
 print('Independent arithmetic, dates, labels, intervals OK',z.shape,diff)
+v=pd.read_csv('fix-french.csv')
+assert (v.iloc[:,-1]-v.iloc[:,2]+v.iloc[:,3]-v.iloc[:,4]).abs().max()<2e-6
+assert abs(v.iloc[5,-2]-1.311432)<1e-6 and abs(v.iloc[8,2]-2.536325)<1e-6
 ```
 
-</details>
-
-<details>
-<summary>domestic.py</summary>
+### 境内目标、流动性和时钟
 
 <!-- source domestic.py -->
 ```python
@@ -359,39 +404,78 @@ def ffill(s,grid,ttl=None):
 codes={'SPX':['513500'],'NDX':['513100'],'DJIA':['513400'],'NBI':['513290'],'SP5CSSUP':['159529'],'NDXTMC':['159509'],'MSCIUSA50':['513850','159577'],'SPSIBI':['159502'],'SPSIOP':['159518','513350']}
 S,N='513500','513100'
 nav={'SPSIBI':'161127','SPSIOP':'162411','MSCIUSA50':'513850'}
+# All series are bounded at the project cutoff. Normalise only the 198
+# missing observations, leaving the original source untouched.
+from decimal import Decimal
+with open('NASDAQNDXTMC.csv',encoding='utf-8-sig') as fd:
+    a=list(csv.reader(fd))
+    assert a[0][0] in ('DATE','observation_date') and a[0][1]=='NASDAQNDXTMC'
+    obs={}
+    for d,x in a[1:]:
+        if d>end or x in ('','.'):continue
+        assert d not in obs
+        obs[d]=Decimal(x)
+prefix=''.join(f'{d},{obs[d]:.2f}'+chr(10) for d in sorted(obs) if d<'2023-01-01')
+assert hashlib.sha256(prefix.encode()).hexdigest()=='8d4fc4ed8cb8704445038dd9e46002aef5e5e731f6c543e758ffcc098dc1638e'
+idx0=col('NDXTMC')
+overlap=sorted(set(obs)&set(idx0))
+assert min(idx0)=='2023-01-03' and len(overlap)==len(idx0)==939 and len(obs)==1137
+assert max(abs(float(obs[d])-idx0[d]) for d in overlap)<.005001
+listed={k:min(col(k)) for k in set(itertools.chain(*codes.values()))|set(nav.values())}
+removed={}
+def getnav(f):
+    raw=col(f,'fund_nav','unit_nav','1')
+    a={d:x for d,x in raw.items() if d>=listed[f]}
+    removed[f]=len(raw)-len(a)
+    values=list(a.values())
+    assert all(.7<b/a<1.4 for a,b in zip(values,values[1:])) # stop for corporate action review
+    return a
 def level(k):
-    idx=col(k) if k!='MSCIUSA50' else {}
-    extra=k in nav or k=='NDXTMC'
+    if k in nav:
+        # Do not manufacture an index-to-prelisting NAV link. All ranked
+        # dates for these carriers have endpoints in the post-listing NAV segment.
+        return ffill(getnav(nav[k]),cal,10)
+    idx=col(k)
+    if k=='NDXTMC':
+        idx.update({d:float(v)for d,v in obs.items() if d<'2023-01-01'})
     if k=='SP5CSSUP':
-        hist={}
         with open('sp5.csv')as fh:
-            for row in csv.DictReader(fh):
-                if row['date']>end:break
-                hist[row['date']]=float(row['close'])
+            hist={r['date']:float(r['close']) for r in csv.DictReader(fh) if r['date']<=end}
         assert len(idx)==294 and all(hist[t]==p for t,p in idx.items())
         idx=hist
-    fx=col('USDCNY') if extra else col('USDCNY','v4_series','close',"kind='fx'")
+    fx=col('USDCNY') if k=='NDXTMC' else col('USDCNY','v4_series','close',"kind='fx'")
     fx=ffill(fx,idx)
-    z={t:p*fx[t]for t,p in idx.items()if t in fx}
-    if k in nav:
-        a=col(nav[k],'fund_nav','unit_nav','1')
-        adj=1;last=None
-        for d,p in a.items():
-            if last and p/last<.7:adj*=round(last/p)
-            a[d]=p*adj;last=p
-        if not z:z=a
-        else:
-            tail=max(z);ratio=z[tail]/a[max(d for d in a if d<=tail)]
-            z.update({d:p*ratio for d,p in a.items() if d>tail})
-    return ffill(z,cal,10 if extra else None)
-levels={k:level(k)for k in codes}
-# rolling medians computed on the carrier's own days, missing amounts count as zero
-liq={}
+    return ffill({t:p*fx[t]for t,p in idx.items() if t in fx},cal,10)
+levels={k:level(k) for k in codes}
+assert removed=={'161127':8,'162411':158,'513850':6},removed
+print('excluded prelisting',removed)
+liq={};supp=[];noquote=[];unknown=[];mismatch=[]
 for f in itertools.chain(*codes.values()):
-    days=[r[0] for r in db.execute("select date from v4_series where kind='backward' and close is not null and code=? and date<=? order by date",(f,end))]
-    amounts=col(f,name='amount')
-    seq=[amounts.get(d,0)for d in days]
-    liq[f]=ffill({d:statistics.median(seq[max(i-4,0):i+1])for i,d in enumerate(days)},cal)
+    raw=list(db.execute("""select a.date,a.volume,a.low,a.high,a.amount,b.volume,b.amount,b.source
+        from bars a left join bars b on a.code=b.code and a.date=b.date and b.adj='hfq'
+        where a.adj='raw' and a.code=? and a.close>0 and a.volume>0
+        and a.date between '2015-11-01' and ? order by a.date""",(f,end)))
+    seq=[];liq[f]={}
+    for d,v,lo,hi,x,q,y,origin in raw:
+        if x and y and abs(y/x-1)>.001:
+            mismatch.append((f,d,x,y,int((x>=2e6)!=(y>=2e6))))
+        if x is None and y and origin=='eastmoney_etf_hfq' and abs(v-q)<=1 and lo*100*v<=y<=hi*100*v:
+            # Cross-source amount field only; volume units are a diagnostic, never impute amount from price.
+            supp.append((f,d,origin,y,round(abs(v-q),4),round(y/v/100,6),lo,hi))
+            x=y
+        seq=(seq+[x])[-5:]
+        low=statistics.median([0 if t is None else t for t in seq])
+        high=statistics.median([float('inf') if t is None else t for t in seq])
+        if low<2e6<=high:unknown.append((f,d))
+        elif low>=2e6:liq[f][d]=low
+    days={r[0]for r in raw}
+    noquote.extend((f,d)for d in cal[start:-1] if d>=listed[f] and d not in days)
+assert len(supp)==47 and not unknown and not any(x[-1]for x in mismatch)
+assert not any(d in liq[f] for f,d in noquote)
+put('fix-amount','代码 日期 旁证来源 成交额 两源量差 量价比值 原低 原高',supp)
+put('fix-noquote','代码 无当日有效报价',noquote)
+put('fix-conflict','代码 日期 原额 后复权表额 是否跨线',mismatch)
+print('amount/noquote',len(supp),len(noquote),len(mismatch))
 held={k:None for k in codes};picks={};eligible={}
 for i,d in enumerate(cal):
     scores={};universe={}
@@ -410,23 +494,11 @@ for i,d in enumerate(cal):
     q=[universe[k] for k in sorted(universe,key=lambda k:-scores[k]) if scores[k]>cut]
     picks[d]=(q,scores,universe)
 print('calendar',len(picks))
-if Path('v7-candidates.csv').is_file():
-    for r in read('v7-candidates'):
-        q,sc,u=picks[r['date']]
-        assert u.get(r['R'],r['R'])==(q[0] if q else 'P')
-        assert u.get(r['W'],r['W'])==next((t for t in q if t in (S,N)),'P')
-        for k in codes:
-            assert r[k]==u.get(k,''),(r['date'],k,r[k],u.get(k))
-            if r[k]:assert abs(sc[k]-float(r[k+'_12-1_log']))<=5.01e-10
-    assert len(read('v7-candidates'))==len(picks)==2611
-    assert set(picks)=={r['date']for r in read('v7-candidates')}
-    print('daily candidates OK')
-else:print('Not supplied, skipped comparison with v7-candidates.csv')
 calendar=defaultdict(list)
 for i,d in enumerate(cal[:-1]):
     if d>='2016-01-01' and cal[i-1][:7]!=d[:7]:
         for n in (5,10,15):
-            if i+n-1<len(cal)-1:calendar[cal[i+n-1]].append('第%d日'%n)
+            if i+n-1<len(cal)-1 and cal[i+n-1][:7]==d[:7]:calendar[cal[i+n-1]].append('第%d日'%n)
     if i>=start and cal[i+1][:7]!=d[:7]:calendar[d].append('月末')
 print('dates',len(calendar),Counter(itertools.chain(*calendar.values())))
 extra=lambda k:k not in ('P',S,N)
@@ -463,15 +535,6 @@ for d in sorted(calendar):
             typ='同仓首处分歧' if pr==pc else '前期分歧延续'
             div.append([d,ph,pr,pc,r,control,typ,raw.index(control)+1,i])
         prev[ph]=w,r,hold,control
-if Path('v7-decisions.csv').is_file():
-    a=read('v7-decisions')
-    assert len(a)==len(paths)==len({(t['信号日'],t['分仓'])for t in a})==516
-    for t in a:
-        k=t['信号日'],t['分仓']
-        x=tuple(t[key] for key in ['本期W','原R','本期R','前二路径新目标','固定入场只在扩展池内留前二_归因目标','同行业去重后过线排名','过线原始排名'])
-        assert paths[k]==x,(k,paths[k],x)
-    print('516 paths OK',switch)
-else:print('Not supplied, skipped comparison with v7-decisions.csv')
 print('orders',Counter(x[0] for x in clocks),Counter(x[0]for x in clocks if x[-1]))
 print('episodes/active',len(episodes),Counter((x[-2],x[-1])for x in episodes))
 print('differences',len(div),Counter((x[-3],x[-2])for x in div))
@@ -489,12 +552,12 @@ for t in div:
     diffset.update(range(i,stop));days[typ]+=stop-i
     inter.append(t[:-1]+[cal[stop],stop-i,len(cl),int(pr==pc and rawrank==2)])
 print('merged',cl,len(diffset),days)
-print('R discretionary',episodes)
+print('R discretionary',len(episodes),len(div))
 put('r4-domestic','信号日 分仓 R前 C前 R目标 C目标 来源 C当前去重前排名 右端不含 分仓日 合并段号 同仓且原始第二',inter)
 put('r4-episodes','信号日 分仓 R前 R现 原仓原始名次 当期两路径是否不同',episodes)
 # Look at old R ranking separately. Same-product test, not the cross-path count.
 rawexit=[(d,p,old,new) for (d,p),(w,old,new,h,c,q,raw) in paths.items()if extra(old)and old!=new and raw.split('|')[1:2]==[old]]
-print('R raw directly 2nd',len(rawexit),'missing from 14', [v for v in rawexit if v[0]not in [t[0]for t in episodes]])
+print('R raw second',len(rawexit))
 paired=Counter();checks=Counter()
 for (d,p),(w,old,new,h,c,q,raw) in paths.items():
     pr,pc=alt.get(p,('P','P'));alt[p]=new,c
@@ -507,7 +570,7 @@ sources=[["2026-01-19","公告全文","https://www.igwfmc.com/upload/20260119/20
 info={(dt,'159509'):(kind,url) for dt,kind,url in sources}
 info['2025-08-22','159509']=('公告全文','https://epaper.cs.com.cn/zgzqb/images/2025-08/22/B028/zqB02822.pdf')
 for dt in '04-01 04-09 05-27 06-17 08-01 08-08 08-15 08-22'.split():
-    info['2025-'+dt,'159529']=('公告全文见规划第四节','')
+    info['2025-'+dt,'159529']=('公告存档见原规划第四节','')
 def detail(dt,code):
     return info.get((dt,code),('待核',''))
 for basis in ('W','R','C','H'):
@@ -529,17 +592,6 @@ for d in cal[start:-1]:
     wgt.append(sum({S:0,N:1,'P':.5}[v]for v in inv.values())/4)
 print('W weight',statistics.mean(wgt),Counter(wgt),'late',statistics.mean(wgt[-991:]),Counter(wgt[-991:]))
 # Inventory-trace recheck of the 17 dated rows, including 4 outgoing purchase price envelopes.
-if Path('v7-clock.csv').is_file():
-    book=read('v7-clock')
-    cross=[(d,p,old,new) for (d,p),(w,old,new,h,c,q,raw) in paths.items() if '159529' in (old,new)]
-    assert len(book)==len(cross)==17
-    for (d,p,x,y),t in zip(cross,book):
-        dt=cal[cal.index(d)+1]
-        assert (d,p,dt,x,y)==tuple(t[k]for k in ['信号日','分仓','次交易日','原目标代码','新目标代码'])
-        def price(c):
-            return db.execute("select open,low,high from bars where code=? and date=? and adj='raw'",(c,dt)).fetchone()
-        assert (price(x)[0],*price(y))==tuple(float(t[k])for k in ['原目标原始开盘','新目标原始开盘','新目标全天低','新目标全天高'])
-else:print('Not supplied, skipped comparison with v7-clock.csv')
 orders=defaultdict(dict)
 for a,b in zip(clocks[::2],clocks[1::2]):
     if a[0] not in ('R','C'):continue
@@ -556,14 +608,8 @@ for (dt,p),o in orders.items():
 print('equal',len(same),'different',len(unequal),'overlap with Aug',set(same)&{'2025-08-'+v for v in ('01','08','15','22')})
 print('different orders',unequal)
 put('r4-orders','拟执行日 分仓 R卖 R买 C卖 C买',unequal)
-assert len({t[0] for t in unequal})==16
 
-assert len(picks)==2611 and len(paths)==516 and len(calendar)==512
-assert [len(div),len(episodes),len(rawexit),len(diffset),len(cl)]==[20,14,11,202,2]
-assert sum(v[-1]for v in inter)==5 and all('159509' in v[4:6] for v in inter if v[-1])
-assert sum(v[4:6]==['159502','159509']for v in div)==15
-assert sum(v[-3] for v in inter)==385
-assert len(same)==80
+assert len(same)==74
 quotes=[]
 for dt,p,*row in unequal:
     for who,(x,y) in orders[dt,p].items():
@@ -574,7 +620,6 @@ for dt,p,*row in unequal:
             return rec
         sell=rawbar(x)[0];buy,lo,hi=rawbar(y)
         quotes.append([dt,p,who,x,y,*[detail(dt,c)[0]for c in (x,y)],sell,buy,lo,hi,round((lo/buy-1)*10000,2),round((hi/buy-1)*10000,2),'未知','未知',detail(dt,'159509')[1]])
-assert len(quotes)==18
 put('r4-quotes','拟执行日 分仓 路径 卖 买 卖方停至1030依据 买方停至1030依据 卖开 买开 买日低 买日高 买低比开bp 买高比开bp 卖款可用时间 随后首个可买价 当日159509来源',quotes)
 # canonical fingerprints for independent reproduction without prior comparison files
 for name,seq in [('daily',([d,q,[(k,u[k],format(sc[k],'.9f')) for k in codes if k in u]] for d,(q,sc,u) in picks.items())),
@@ -582,9 +627,7 @@ for name,seq in [('daily',([d,q,[(k,u[k],format(sc[k],'.9f')) for k in codes if 
     print(name,hashlib.sha256((''.join(repr(x)+chr(10) for x in seq)).encode()).hexdigest())
 for basis in ('W','R','C','H'):
     full=sum((.5 if x[4]=='半份' else 1)for x in clocks if x[0]==basis and x[5]=='卖')
-    print(basis,full)
-    assert full==dict(W=64,R=83,C=71,H=71)[basis]
-    assert sum(x[7]for x in clocks if x[0]==basis)==6
+    print(basis,full,sum(x[7] for x in clocks if x[0]==basis))
 print('annual account saving in percentage points',[12*.9*2*c/(4*4.09)*100 for c in (.0005,.002)])
 # Isolate effects of letting an existing broad holding wait. Compare target spells.
 traces=defaultdict(list);delays=[];counts=Counter()
@@ -607,24 +650,12 @@ for p,rows in traces.items():
             delays.append([p,old,r,d,rows[j][0],j-i,sum(x[-1]for x in rows[i:j])])
 delays.sort(key=lambda x:x[3])
 print(counts,delays)
-assert counts==dict(off=3129,both=20,wait=46,wait_days=917)
-assert len(delays)==9 and statistics.median(x[5] for x in delays)==5
-if Path('v7-entry.csv').is_file():
-    assert [[str(v) for v in t]for t in delays]==[list(t.values())for t in read('v7-entry')]
-else:print('Not supplied, skipped comparison with v7-entry.csv')
-# Supplement after inspecting the 20 periods: propagate the prior plan's two ETF-NAV substitutions.
+put('fix-delay','分仓 原宽基 转向目标 R首次信号日 前二路径首次信号日 推迟期数 推迟分仓日',delays)
+# Supplement after inspecting the original 20 periods: propagate the prior plan's two ETF-NAV substitutions.
 solo={}
 for k,code in [('SPSIBI','159502'),('SPSIOP','159518')]:
-    a=col(code,'fund_nav','unit_nav','1');adj=1;last=None
-    for d,v in a.items():
-        if last and v/last<.7:adj*=round(last/v)
-        a[d]=v*adj;last=v
+    a=getnav(code)
     solo[k]=ffill(a,cal,10)
-if Path('v7-targets.csv').is_file():
-    oldsolo={(z['信号日'],z['分仓']):z['生科油气改用ETF净值']for z in read('v7-targets')}
-    assert set(oldsolo)==set(paths)
-else:
-    oldsolo=None;print('Not supplied, skipped comparison with v7-targets.csv')
 newprev={};sub=[];diff=[];newcases=set()
 for (d,p),(w,old,r,h,c,top,raw) in paths.items():
     orig,sc,u=picks[d]
@@ -637,8 +668,6 @@ for (d,p),(w,old,r,h,c,top,raw) in paths.items():
         else:members.pop(k,None)
     pool=[members[k]for k in sorted((t for t in codes if t in members),key=lambda k:-z[k]) if z[k]>(z['SPX']+z['NDX'])/2]
     rr=pool[0] if pool else 'P'
-    if oldsolo is not None:
-        assert rr==oldsolo[d,p],(d,p,oldsolo[d,p],rr)
     a,b=newprev.get(p,('P','P'))
     cc=b if extra(b) and b in chosen(pool)[:2]else rr
     newprev[p]=rr,cc
@@ -649,10 +678,83 @@ for (d,p),(w,old,r,h,c,top,raw) in paths.items():
 origcases={(row[0],row[1],row[2],row[4]) for row in inter if row[-1]}
 print('sensitivity',diff,len(sub),sum(v[2] for v in sub),len(newcases))
 print('unchanged',sorted(origcases&newcases),'lost',sorted(origcases-newcases),'added',sorted(newcases-origcases))
-assert len(diff)==6 and len(sub)==21 and sum(v[2] for v in sub)==6
-assert len(newcases)==3 and len(origcases&newcases)==2
 put('r4-sensitivity','信号日 分仓 原仓 换入 原口径可比 替代口径可比', [list(v)+[int(v in origcases),int(v in newcases)]for v in sorted(origcases|newcases)])
+
+# Evidence checks for the corrected instrument universe. Missing does not mean "passed".
+assert len(picks)==2611 and len(paths)==515 and len(calendar)==511
+assert ('2026-03-02','第15日') not in paths
+assert sum(n=='第15日' for d,n in paths)==128
+assert [len(div),len(episodes),len(rawexit),len(diffset),len(cl)]==[19,14,10,202,2]
+assert sum(v[-1]for v in inter)==5 and sum(v[-3] for v in inter)==385
+assert len(same)==74 and len(unequal)==16 and len(quotes)==18
+assert counts==dict(off=3539,both=19,wait=66,wait_days=1327)
+assert len(delays)==9 and len(diff)==6 and len(sub)==20 and sum(v[2] for v in sub)==6
+assert len(newcases)==3 and len(origcases&newcases)==2
+for k,target in zip('WRCH',(62,81,69,69)):
+    assert sum(.5 if x[4]=='半份' else 1 for x in clocks if x[0]==k and x[5]=='卖')==target
+    assert sum(x[7]for x in clocks if x[0]==k)==2
+assert len(noquote)==9 and all(f not in picks[d][2].values() for f,d in noquote)
+def mscigap(d):
+    k='MSCIUSA50'
+    return bool(eligible[d][k]) and k not in picks[d][2]
+def approx(d,t):
+    a=cal.index(d)
+    return (cal[a-251],cal[a-21]) if t=='index' else (cal[a-252],cal[a-22])
+missing=[]; ledger=[];funds=Counter();offdays=Counter();flags=Counter()
+for (d,p),(w,old,r,h,c,q,rank) in paths.items():
+    sc,u=picks[d][1:]
+    kind=('转入' if r!=old else '续持') if r!=w else '同宽基'
+    n=nexti(d,p)-cal.index(d)
+    if mscigap(d):missing.append((d,p,*approx(d,'index'),*approx(d,'nav'),r))
+    # A broad fallback represents the research benchmark only, never a simulated trade.
+    ledger.append((d,cal[cal.index(d)+1],p,old,r,w,h,c,kind,n,rank,q,len(u),
+                   '缺美国50指数历史' if mscigap(d) else '',
+                   '仅基准占位' if 'P' in (w,r) else '未模拟执行'))
+    flags[kind]+=1
+    if r!=w:
+        funds[r]+=1;offdays[kind]+=n
+put('fix-steps','信号日 拟执行日 分仓 R前 R W H C 改投分类 分仓日 过线 去重后 可排名数 美国50状态 订单状态',ledger)
+put('fix-usa50','信号日 分仓 指数左端 指数右端 净值左端 净值右端 有资料标的第一',missing)
+print('decisions',funds,flags,offdays)
+print('MSCI gaps',len(missing),missing[0],missing[-1],len(set(x[0] for x in missing)))
+print('MSCI first',min(t for t in picks if 'MSCIUSA50' in picks[t][2]))
+print('fallback',Counter(d[:4]for (d,p),v in paths.items()if v[0]=='P'))
+print('W and R counts',Counter(v[0] for v in paths.values()),Counter(v[2] for v in paths.values()))
+assert (sum(funds.values()),funds['159509'])==(176,102)
+assert [d for d,p in paths if d<'2024-01-15' and paths[d,p][2]=='159509'][0]=='2023-08-14'
+assert len([1 for key,v in paths.items() if key[0]<'2024-01-15' and v[2]=='159509'])==20
+assert all(c not in picks[d][2] or approx(d,'nav')[0]>=listed[nav[c]] for c in nav for d in picks)
+assert len(missing)==48 and len(set(x[0]for x in missing))==47
+assert flags=={'同宽基':339,'续持':140,'转入':36} and offdays=={'续持':2787,'转入':752}
+assert sum(v[0]=='P' for v in paths.values())==33
+print('tracked gaps',sum(x[9] for x in ledger if x[-2]),'days',sum(x[9] for x in ledger if x[-2] and x[4]=='159509'))
+print('top',Counter(x[4]for x in ledger if x[-2]))
+print('entry points',Counter(x[4] for x in ledger if x[8]=='转入'))
+print('count original R in first',sum(extra(v[2]) and not extra(v[1]) for v in paths.values()))
+print('matrix',Counter((x[4],x[5])for x in ledger if x[4]!=x[5]))
+print('counts by signal',Counter(k[:4]for k in cal[start:-1]if mscigap(k)))
+assert sum(x[9] for x in ledger if x[-2])==966
+assert sum(x[9] for x in ledger if x[-2] and x[5]=='513100')==902
+assert sorted((d,w)for (d,p),(w,*q) in paths.items() if d in ('2019-01-08','2019-01-15','2019-06-24','2019-06-28'))==[(d,'513100' if d!='2019-06-28' else '513500')for d in ('2019-01-08','2019-01-15','2019-06-24','2019-06-28')]
+assert not any('P' in row[3:8] for row in ledger if row[0]>='2022-08-29')
+# Scope checks on decisions only. Exclusions do not simulate an actual portfolio.
+assert sum(d<'2022-08-29' for d,p in paths)==320
+assert all(w==r for (d,p),(w,o,r,*rest) in paths.items() if d<'2022-08-29')
+assert sum(x[0]=='W' and x[4]=='宽基互换' and x[5]=='卖' for x in clocks)==54
+assert sum(x[0]=='R' and x[4]!='半份' and x[5]=='卖' for x in clocks)==73
+assert set(x[2] for x in clocks if x[7])=={'2019-07-01'}
+assert (len(missing),len(set(x[0] for x in missing)))==(48,47)
+assert min(d for d in picks if 'MSCIUSA50' in picks[d][2])=='2024-12-03'
+assert sum(w==1 for w in wgt)==1741 and sum(w==0 for w in wgt)==313
+scope=[]
+for tag,exc in [('全池',set()),('去纳指科技',{'159509'}),('再去美国50和道指',{'159509','513850','159577','513400'})]:
+    cnt=Counter();months=set()
+    for (d,p),(w,old,r,h,c,q,rank) in paths.items():
+        if w==r:continue
+        leaders=[f for f in q.split('|') if f not in exc]
+        if leaders[0]!=w:
+            cnt[leaders.index(w)]+=1;months.add(d[:7])
+    scope.append([tag,sum(cnt.values()),len(months),cnt[1],sum(cnt.values())-cnt[1]])
+assert [row[1:]for row in scope]==[[176,46,100,76],[109,33,69,40],[99,30,86,13]]
+put('fix-scope','范围 改投决策 信号月 一个领先 多个领先',scope)
 ```
-
-</details>
-

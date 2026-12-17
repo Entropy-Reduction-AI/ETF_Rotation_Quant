@@ -1,34 +1,27 @@
-# V7 第 5 轮｜扩大选择要赚回多少钱？
+# V7 第 5 轮｜改投的回本线与逆风压力
 
-2026-12-17 · Asia/Taipei · ETF_Rotation_Quant · 规划预测与复核附件 · 无策略冻结 · 不含境内账户收益
+2026-12-17 · 复审后修订 · [主规划](./2026-12-15-v7-action-value-plan.md) · [第 4 轮](./2026-12-17-v7-round4-evidence.md) · [Opus · #409](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a21553dd8e3073a1d49813dc8c69203d5faddfac/operations/reviews/2026-12-17-v7-independent-review-opus.md) 与 [Carbon · #408](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/baab168d65bb670c7abe861823e4a112475edaac/operations/reviews/2026-12-17-v7-independent-review-neon.md)
 
-**建议交独立复审，暂缓完整开发。** 在统一单边 0.20% 的情景下，改投资金每年相对 W 的毛优势要超过 **1.18 个百分点**，才能补偿新增换仓。若其他项归零，完整账户要比各半每年多 1 个百分点，则这部分资金需要约 **5.36 个百分点**的毛优势。前者只管扩大范围值不值，后者还要支付宽基切换费。两道门槛都缺足够的独立证据。这不证明目标永远无法实现。
+**扩池要回本，改投资金相对宽基的年化毛优势须超过约 1.04 点。完整账户多 1 点需约 4.73 点。** 静态偏向逆风 10 点且卫星相对贡献固定时升到 10.61 点。统一单边 20 基点是假设，均为当前可核候选下的压力预算。没有跑境内新策略收益，没有可承诺的收益下界。完整账户长期目标不变。
 
-[主规划](./2026-12-15-v7-action-value-plan.md) · [逐轮复审与取证委托](./2026-12-17-v7-independent-review.md) · [第 4 轮固定版本](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/tree/fc67912712f2a0422d23b90f9c879b0b861b59b9/operations/planning) · [预测纪律 D38](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/docs/reference/strategy-design-review.md#L28-L47)
+## 一、先对齐观察窗和分母
 
-## 一、先区分两个目标
-
-用 2022-08-29 至 2026-09-30 约 4.09 年里的既有目标，估算每年会换多少钱。核心仓 90%，四份各 22.5%。A 股卫星沿用已有 10%，不同核心之间保持不变。P 是两宽基各半，W 是两只中选强，R 是扩大范围仍按原排序选第一。C 仅用于解释固定入场时少换的影响。**这是线性年度资金预算，不能当作 CAGR 差或统计置信区间。** 所有金额以全账户每年百分点为单位，局部资金的 g、指数差 D 和单次基点另标。1 点相当于每 10 万元一年 1,000 元。
-
-| 问题 | 保留的比较 | 判断 |
-| --- | --- | --- |
-| 扩大范围值不值 | 同九成核心与同一卫星的 R 相对 W，保守净增量严格大于 0 | 未证实，暂停把扩大池子当作已成立的改进 |
-| 值不值得开发 | 完整 R 账户相对全额 P，保守年增量至少 1 点 | 未证实，不投入完整开发。1 点只是研究投入线，长期目标不降低 |
-| 能不能定稿 | 需独立复审、Owner 看预测、再决定是否起草规则。单持 513100 和 513500 仍需各自比较 | 本次可送审，不能冻结。未提交任何外部评审 |
-
-**最有价值的取证对象。** R 相对 W 的 3,129 个分仓日差异中，1,544 个是 W 拿普通纳指、R 拿纳指科技，占 49.34%。另有 104 个是标普对纳指科技。分仓日可重叠，不能当独立次数。在全部 3,964 个分仓日里，第一对占全账户约 35.06% 的名义资金时间。若所有毛优势只靠这一对，其余贡献为零，且支付 R 全部切换费，这一对在对应时段的年化毛优势需达 **10.85 点**，完整账户才多 1 点。要优先查选对时点是否优于一直偏重科技，而不能只找科技大涨的年份。
+- 按信号日计目标，从 2022-08-29 起到 2026-09-30 前，共 991 天 × 4 份。按拟执行日计订单，到 09-30 当日止。窗口前定下的 38 个分仓日也在总数内。只从窗内新增信号数会得到 3,926，漏掉这 38 个。窗口两端没有换仓单。
+- W 的普通纳指目标占 3,021 / 3,964。R 与 W 不同为 3,539 / 3,964。按次日更新改为 3,535，差 4 个来自普通纳指与 159502。真实成交时钟未知。分仓跨日延续，不代表独立观察，也未反映价格漂移。
+- 其中普通纳指与纳指科技占 1,954 / 3,539，折全账户名义资金时间为 44.3643%。只靠这一对、其余增量为零而承担 R 全部切换费，达 +1 需 8.575370 点。受美国 50 缺分波及 966 个分仓日，902 个就在这对里。剔除对应区间的 40.89% 只用于说明集中度，不能直接拿新分母配老费用。
+- W、R、C 分别 22、41、29 笔拟换仓。R 有 9 笔宽基转入、27 笔池内、5 笔回宽基。W 与 R 有 5 次同日同分仓都动，只有 2025-08-01 月末分仓同买 513100。R 和 C 有 28 次同日同分仓同买，未必同卖或同量，不能直接对消。
 
 ## 二、开盘卖、尾盘买如何处理
 
-[第六次尝试原实现](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/sixth.py#L235-L278)在信号后下一交易日按开盘处理双边，开盘缺失时曾用前收代替。第 4 轮草案已改成先核卖款、再取可执行报价，并放弃前收补价。下列是本轮建议的简化口径，仅用于评审。没有改变原代码、买卖信号、溢价决策或卫星规则。
+[第六次尝试原实现](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/scripts/preflight_v7/sixth.py#L235-L278)在信号后下一交易日按开盘处理双边，开盘缺失时曾用前收代替。第 4 轮草案已改成先核卖款、再取可执行报价，并放弃前收补价。以下简化口径用于检查可执行性。没有改变原代码、买卖信号、溢价决策或卫星规则。
 
 1. **T 日收盘选定标的和计划比例。** 按当时可见资料一次决定。同一份资金从下一交易日的旧持仓开始，先检查库存、资格与已知的停牌。已知整笔不能做时不发单。只换需要调的部分，继续持有的份额不动。
 2. **次交易日按旧基金实际开盘卖。** 10:30 复牌首次撮合就用该次开盘作估价。停牌未复、未成交或部分成交，分别保留未卖库存。卖出前风险仍属原仓。已成交的资金分可用和待到账。没有预支卖款。
-3. **统一在该日尾盘安排买入。** 即使上午资金已经可用也不提前挑价。优先研究收盘集合竞价。根据当时已知限价、实际可用资金、费用和交易单位向下取整，事前报量。不可看到最终收盘价再倒算竞价份额。卖出后等待部分按现金处理。新持仓从实际买成时开始受益，不能赚到已错过的日内涨幅。
-4. **另一个可行渠道是盘后固定价格。** 沪深现行规则允许 ETF 在 15:05–15:30 按时间优先、当日收盘价撮合。可在收盘后按已知价报单，仍须确认券商支持、证券资格、现金和对手量。若用于处理尾盘未成交余量，须先核实前单结果，不能重复买。先独立列示这条渠道，不事后选择更有利的一条来补回测。
+3. **统一在该日尾盘安排买入。** 即使上午资金已经可用也不提前挑价。按下表先判市场与日期。只有具备收盘集合竞价的情形才考虑该撮合。根据当时已知限价、实际可用资金、费用和交易单位向下取整，事前报量。不可看到最终收盘价再倒算竞价份额。卖出后等待部分按现金处理。新持仓从实际买成时开始受益，不能赚到已错过的日内涨幅。
+4. **另一个可行渠道是盘后固定价格。** 仅在 2026-07-06 起，沪深相关规则允许 ETF 在 15:05–15:30 按时间优先、当日收盘价撮合。可在收盘后按已知价报单，仍须确认券商支持、证券资格、现金和对手量。若用于处理尾盘未成交余量，须先核实前单结果，不能重复买。先独立列示这条渠道，不事后选择更有利的一条来补回测。
 5. **成交失败和对照。** 已卖未买部分留现金，未卖部分留旧仓，失效余单不自动追。缺成交资料标未知，不能记为成交或失败。下一次按实际库存递推。相同假设覆盖 W、R、C、主动建仓、退回 P 及 P 自身按月调仓的买卖部分。股息、份额折算、同刻净额、零股和最低佣金须另核。完整账户对全额 P 的差额还要加上卫星与再平衡，严禁把单独 P 的支出全送给策略当收益。
 
-### 不能把今天的交易制度搬回过去
+### 沪深尾盘按生效日分开
 
 | 原目标买方 | R 笔数 | W 笔数 | C 笔数 | 可用证据与判断 |
 | --- | ---: | ---: | ---: | --- |
@@ -39,21 +32,25 @@
 
 交易所来源包括[上交所旧制](https://www.sse.com.cn/lawandrules/sselawsrules/repeal/rules/c/c_20210531_5478087.shtml)、[2023 年第 4.1.3 条](https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20250612_10824490.shtml)、[沪市 2026 年修订说明](https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260424_10816474.shtml)、[新规第 3.7 节](https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml)、[深市基金规则第十二条](https://docs.static.szse.cn/www/lawrules/rule/fund/W020220610536157903323.pdf#page=3)、[深市施行通知](https://www.szse.cn/lawrules/rule/trade/current/t20260424_620190.html)、[第 3.6 节](https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf#page=20)及[明确列出跨境 ETF 的技术通知](https://www.szse.cn/marketServices/technicalservice/notice/t20260424_620199.html)。新规按 2026-07-06 分界。日成交量含其他时段，不能说明尾盘或盘后有足够数量。
 
-## 三、预测表，逐项换成每年账户百分点
+**制度检查。** 旧沪市 13 笔 R 与 22 笔 W 均无收盘竞价。缺少当时可下单的价格与成交数量则保持未知，不能用收盘均价替代。旧深市有收盘竞价。沪深新制仍须查产品当日资格、券商支持与对手量。合成例中的 14:56 只验证资金到位前不能下单，未作为统一交易规则。432 个组合中 408 个没买到、18 个完成、6 个部分完成，均按实际成交量和费用核对现金与库存。这些比例不代表市场成交率。
 
-**两种零要分开。** 本表缺乏可靠正贡献依据的项目暂不给预算，真实值可能为负。未核费用和成交误差在基准算例置零，再单独施压。因此下面的数字不构成实际收益下界。没有证据支持给出完整账户未来回报的概率区间。
+## 三、把有利贡献和不利压力分开算
 
-| 项目 | 金额、范围或敏感度 | 把握及处理 |
+年差、预算与毛优势以百分点计，成本、等待以基点计。1 基点为 0.01 个百分点。这里是等额名义分仓的一阶年化归因，未来账户需逐笔复合。P 为月初恢复各半的机会成本，A 是固定规则的 10% A 股卫星。
+
+| 量 | 定义 | 核对 |
 | --- | --- | --- |
-| 仓位偏差 | 同期 W 纳指目标 3,021/3,964，约 76.21%。相对各半的账户系数 0.23590。若年差 D 在 −10 至 +10 点，按五折压力为 −1.179 至 +1.179 点 | 目标高，未来差低。D 是纳指减标普的情景，不以事后权重交易。基准记 0 |
-| W 的择时 | 第 4 轮美国行业与全市场比较，换固定偏重对照后区间跨零。缺直接两宽基可迁移区间 | 低，正贡献记 0。需从 W 的总差额里先拆静态偏向 |
-| R 的额外选择和时点 | 全部额外资金占账户 0.9 × 3,129/3,964。局部年化毛优势每多 1 点，正贡献五折后约多 0.355 点 | 资金占用高，优势低。基准记 0。挑选、入场、续持、换位不能重计，外部的 146 次不乘入 |
-| 溢价 | 只有可实际兑现、与净值及汇率时差拆清的变化才计。暂无可迁移的收益范围 | 低，记 0。若毛优势已用场价，不能再加一遍。159509 保留，159529 尖峰单列 |
-| W 切换成本 | 22 次，年均 5.38 次。每次占账户 22.5%，双边合计每年 −0.121 至 −0.484 点 | 次数可复核，费率是假设。已包含在 R 总成本对照里 |
-| R 切换成本 | 进入 9、内部 27、退出 5 次。统一单边 20 基点时每年各 −0.198、−0.594、−0.110 点，合计 −0.902。单边 5 基点合计 −0.226 | 与 W 作差后新增 −0.105 至 −0.418 点。按未舍入数相减 |
-| 等待买入 | 若每笔等待导致相对提前成交多付或少付 10 基点，R 每年约 ±0.226 点，W 约 ±0.121 点 | 假设，非实测。纯等待不含已计价差、溢价或滑点。成交失败另算 |
-| A 股卫星 | 同卫星比较不另加。完整账户以 0 为中性，另看 −0.25 和 −1.90 点旧情景 | [D59 §6a](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-14-d59-v7-prototype.md)平常和反弹失败的旧量级，未核成新 P 下预测。旧大行情不据以加分，负项照扣 |
-| 再平衡与其他 | 若全账户相对 P 还多付 0.10 点，则总预算再减 0.10。若 P 净多付 0.10，方向相反 | 未核。实际漂移、分红、失败、最低佣金和净额不能靠目标精确还原 |
+| q | 0.9 × 3,539 / 3,964 = 0.803507 | 改投对应的账户资金时间 |
+| g | 改投时段、改投资金相对 W 的年化毛优势 | 不能把已是全组合差的证据再乘 q |
+| D 和 t | D 为纳指减标普的年差，t = 0.9 × (3,021 / 3,964 − 0.5) = 0.235898 | 静态倾斜贡献为 t × D。W 额外择时贡献暂不给正预算 |
+| S | 0.1 × (A 净回报 − P 净回报) | S = 0 代表卫星与 P 持平 |
+| F(x) | 正的历史优势取 x / 2，零与负值原样保留 | 只折一次。实际费用、等待和已给定的净压力另列 |
+| K | 每腿费用及每笔等待基点合计 × 0.225 / 4.09 / 100 | K_R、K_W 各算一遍，等待按换仓次数 |
+| E | 额外核心费用减去同口径 P 可抵扣的费用 | 不得重复计入已含费用的 S，也不把 P 所有支出赠给策略 |
+
+- W 的主动预算为 F(t × D) − K_W。R 对 W 的增量为 F(q × g) − (K_R − K_W)。合计相对全额 P 为 F(t × D) + F(q × g) − K_R + S − E。每行都核对相加后 W 费用完全抵消。
+- 待补的账户点数为 y。若 y 大于零，需 g = 2y / q。否则 g = y / q。每行代回两个临界点，另向两侧扰动以核验方向。R−W 严格为正须超过平衡点。
+- 若 D = −10 且 S 固定，静态偏向为 −2.359 点，W 主动预算 −2.843、完整账户 −3.261。单改负值打折的旧算例 8.676 → 11.996，合并 q 更新后为 10.606463。若卫星绝对收益与标普不变，P 随 D 移动，在基准 S 为零的假设下，S 改为 −0.05D，要求为 9.361918。两种压力不可叠加。
 
 **费用拆开以后，0.418 并非绝对上限。** 以下是单份目标调整的买卖腿数。每腿每基点折成年账户点数为 0.225 ÷ 4.09 ÷ 100。按[原费用背景 D59 §10a](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/6f30855157eec3a92231a0a3bee62f39e4cab57e/operations/planning/2026-12-14-d59-v7-prototype.md)同时列单边 5、20 基点，规划判断侧重压力档。没有取得逐产品费率上界。
 
@@ -67,55 +64,72 @@
 | 513290 | 0/0 | 5/5 | 4/4 | 0.028 | 0.110 |
 | 513500 | 13/9 | 4/0 | 4/0 | −0.050 | −0.198 |
 | 513850 | 0/0 | 3/3 | 2/2 | 0.017 | 0.066 |
-R 有 68 条其他基金交易腿和 14 条宽基腿，W 有 44 条宽基腿。其他基金单边费用为 e、宽基为 b 时，额外成本为 `(68e − 30b) × 0.225 / 4.09 / 100` 点。若 e=20、b=5，额外成本增至 0.666 点，局部回本线升至 **1.87 点**。反向极端 e=5、b=20 得 −0.143 点。两者都是压力假设，不能以对某一方有利的费率作为事实。C 按统一 20 基点花 0.638 点，较 R 省 0.264 点，机会损益未知。
+R 有 68 条其他基金交易腿和 14 条宽基腿，W 有 44 条宽基腿。其他基金单边费用为 e、宽基为 b 时，额外成本为 `(68e − 30b) × 0.225 / 4.09 / 100` 点。若 e=20、b=5，额外成本增至 0.666 点，局部回本线升至 **1.66 点**。反向极端 e=5、b=20 得 −0.143 点。两者都是压力假设，不能以对某一方有利的费率作为事实。C 按统一 20 基点花 0.638 点，较 R 省 0.264 点，机会损益未知。
 
-每年约 2.20 次从宽基转出、6.60 次在扩展池内切换、1.22 次回到宽基，合计约 10.02 次。单向名义换手折账户约 225.55%，W 约 121.03%。这只包含目标切换。
 
-### 等待成本为何不能只算 19 笔
+**18 个情景。** 两组费率、等待和 S 按行代入，前三列预算均在 g = 0 时展示。等待正数表示多付。表中所有零假设均可受挑战，未核项目置零不能解释为免费或无风险。各项用分数计算，展示到六位。
 
-41 与 22 笔只有 5 天同一分仓同时换，只有 2025-08-01 同买 513100，且卖出代码不同。成本差可以在统一费率下按净次数算，日内等待需按各自实际订单算。设 u=0.225/4.09/100，dR、dW 为对应每笔纯等待的平均不利变化，单位为基点，负数表示有利。则等待对 R−W 的一阶影响为 `−u × (41dR − 22dW)`。以原本能成交的时点作比较，不能将无法买到的开盘当成交。估不出来就保留情景。若后续直接用实际成交路径净值比较，不再额外扣一次等待。
+| 条件 | 宽基/扩展费 | R/W 等待 | S | D | 其他净成本 | W 主动 | R−W | 账户差 | 回本 g | 达 +1 的 g |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 统一低费 | 5/5 | 0/0 | 0.0 | 0 | 0.0 | -0.121027 | -0.104523 | -0.22555 | 0.260168 | 3.050504 |
+| 统一压力 | 20/20 | 0/0 | 0.0 | 0 | 0.0 | -0.484108 | -0.418093 | -0.9022 | 1.040671 | 4.734748 |
+| 等待差异 | 20/20 | 10/10 | 0.0 | 0 | 0.0 | -0.605134 | -0.522616 | -1.127751 | 1.300839 | 5.296162 |
+| 等待差异 | 20/20 | -10/-10 | 0.0 | 0 | 0.0 | -0.363081 | -0.31357 | -0.67665 | 0.780503 | 4.173333 |
+| 等待差异 | 20/20 | 10/-10 | 0.0 | 0 | 0.0 | -0.363081 | -0.76467 | -1.127751 | 1.903332 | 5.296162 |
+| 等待差异 | 20/20 | -10/10 | 0.0 | 0 | 0.0 | -0.605134 | -0.071516 | -0.67665 | 0.178009 | 4.173333 |
+| 卫星压力 | 20/20 | 0/0 | -0.25 | 0 | 0.0 | -0.484108 | -0.418093 | -1.1522 | 1.040671 | 5.35702 |
+| 卫星压力 | 20/20 | 0/0 | -1.9 | 0 | 0.0 | -0.484108 | -0.418093 | -2.8022 | 1.040671 | 9.464019 |
+| 等待和卫星 | 20/20 | 10/10 | -0.25 | 0 | 0.0 | -0.605134 | -0.522616 | -1.377751 | 1.300839 | 5.918435 |
+| 静态偏向 | 20/20 | 0/0 | 0.0 | -10 | 0.0 | -2.843088 | -0.418093 | -3.261181 | 1.040671 | 10.606463 |
+| 静态偏向 | 20/20 | 0/0 | 0.0 | 10 | 0.0 | 0.695383 | -0.418093 | 0.27729 | 1.040671 | 1.79889 |
+| 账户多付 | 20/20 | 0/0 | 0.0 | 0 | 0.1 | -0.484108 | -0.418093 | -1.0022 | 1.040671 | 4.983657 |
+| P多付 | 20/20 | 0/0 | 0.0 | 0 | -0.1 | -0.484108 | -0.418093 | -0.8022 | 1.040671 | 4.485839 |
+| 宽基低费 | 5/20 | 0/0 | 0.0 | 0 | 0.0 | -0.121027 | -0.665648 | -0.786675 | 1.656857 | 4.447194 |
+| 宽基低费与等待 | 5/20 | 10/-10 | 0.0 | 0 | 0.0 | 0.0 | -1.012225 | -1.012225 | 2.519519 | 5.008609 |
+| 扩展低费 | 20/5 | 0/0 | 0.0 | 0 | 0.0 | -0.484108 | 0.143032 | -0.341076 | -0.178009 | 3.338058 |
+| 卫星收益与标普固定 | 20/20 | 0/0 | 0.5 | -10 | 0.0 | -2.843088 | -0.418093 | -2.761181 | 1.040671 | 9.361918 |
+| 卫星收益与标普固定 | 20/20 | 0/0 | -0.5 | 10 | 0.0 | 0.695383 | -0.418093 | -0.22271 | 1.040671 | 3.043435 |
 
-### 加总后还差多少
+## 四、溢价回落会抵消少换省下的费用吗？
 
-记 B 为九成 W 相对九成 P 的静态和择时毛贡献经证据折扣后的点数。g 是 R 改投资金相对同期 W、扣除所列执行项目以前的局部年化毛优势。用已接触历史支持的正贡献打五折，成本与不利压力不打折。表中 D 的对称变化单列为对已折扣估值的敏感度，不能替代下行风险测试。S 为卫星相对全额 P 的净影响，U 为未单列的账户摩擦净额减去 P 可抵扣费用。表内 B、g、S、U 默认取零。
+**用同一口径核对两边。** 每一笔拟换仓取信号日 T 的收盘价及不晚于 T−2 的最近单位净值。剔除上市前数据并对宽基份额折算重置历史。定义水平代理为 100 × (收盘价 / 净值 − 1)，相对偏离减去含当日的最近 60 个有效观察中位数。另列最新不晚于 T−2、价格净值同日配对的滞后偏离。两项都缺净值实际披露时刻，均不得单独决定成交或给未知日期补值。
 
-- W 主动预算约为 B − 22u(2c + dW)。
-- R 相对 W 约为 0.355209 × g − u(38c + 41dR − 22dW)。这里只写统一费率，差异费率按前表替换。资金比例与折扣不能再乘一遍。
-- 账户相对全额 P 约为 B + 0.355209 × g + S − 41u(2c + dR) − U。W 费用已抵消。该简式假定组间未计摩擦差为零，若有差异须逐组补列。**W 的等待变化只改变两段归因，不改变 R 账户本身。**
+| 路径 | 笔数 | 买方减卖方水平代理合计 | 单笔至少 +10 点 | 单笔至多 −10 点 | 假设收敛的年成本 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W | 22 | −3.630 | 0 | 0 | −0.200 |
+| R | 41 | −10.323 | 8 | 10 | −0.568 |
+| C | 29 | +4.941 | 4 | 5 | +0.272 |
 
-| 情景 | W 主动预算 | R−W 预算 | 账户对 P 预算 | R−W 回本 g | 账户达 1 点所需 g |
-| --- | --- | --- | --- | --- | --- |
-| 单边 5 基点 | −0.121 | −0.105 | −0.226 | 0.294 | 3.450 |
-| 单边 20 基点 | −0.484 | −0.418 | −0.902 | 1.177 | 5.355 |
-| 两边都多付 10 基点 | −0.605 | −0.523 | −1.128 | 1.471 | 5.990 |
-| 两边都少付 10 基点 | −0.363 | −0.314 | −0.677 | 0.883 | 4.720 |
-| R 多付 10，W 少付 10 | −0.363 | −0.765 | −1.128 | 2.153 | 5.990 |
-| R 少付 10，W 多付 10 | −0.605 | −0.072 | −0.677 | 0.201 | 4.720 |
-| 卫星 −0.25 点 | −0.484 | −0.418 | −1.152 | 1.177 | 6.059 |
-| 卫星 −1.90 点 | −0.484 | −0.418 | −2.802 | 1.177 | 10.704 |
-| 两边多付 10 基点且卫星 −0.25 点 | −0.605 | −0.523 | −1.378 | 1.471 | 6.694 |
-| D 为 −10，仅看 W 偏向敏感度 | −1.664 | −0.418 | −2.082 | 1.177 | 8.676 |
-| D 为 +10，仅看 W 偏向敏感度 | 0.695 | −0.418 | 0.277 | 1.177 | 2.035 |
-| 其他多付 0.10 点 | −0.484 | −0.418 | −1.002 | 1.177 | 5.637 |
-| P 净多付 0.10 点 | −0.484 | −0.418 | −0.802 | 1.177 | 5.074 |
-各行预算均以 g=0 算。回本线取等号，投入须严格超过 R−W 这一条。1 点线允许等号。除首行外均取统一 20 基点。等待 ±10 基点仅用来测量灵敏度，不能声称实际落在此范围。若 R 比 W 的等待分别为 +10 与 −10 基点，叠加 e=20、b=5，局部回本线约 **2.85 点**。没有把同一项成本扣两次。
+**读法。** 假设每笔差值均收敛，用合计 × 0.225 / 4.09 得账户年成本点数，负号表示该假设下有利。Opus 旧路径约 +1.00 点，合并信号和日历修正后 C−R 为 +0.840，统一单边 20 基点省费 +0.264，若两项同时发生仍多付约 0.576 点。R−W 溢价压力差为 −0.368。本表没有处理期初期末敞口、实际可兑现时间、复合、市场时差或交易失败。R 有 18 笔绝对差至少 10 点，不能据此估计未来方差。压力不并入基础情景，也不与已含场价变化的 g 重复计算。
 
-**建议。** 在未获得可信的局部优势和可执行成本区间前，不把扩大范围写成交易规则，也不把“留第二”升级为策略。优先求证 159509 相对普通纳指的时点价值，再核剔除它之后还有多少跨行业收益。W 的独立价值仍可研究。若新证据只能支持控制回撤，应另报该价值，不能代替原定的收益目标。
+**两个反例。** 159529 四次均未超 5 点相对偏离，但四次水平代理均约为 17% 或更高。159509 在补齐指数后，12 次拟转入有 4 次不足 60 日，4 次超线，4 次未超。2026-04-08 两个口径的偏离为 +6.81 与 −1.70 点。相对偏离、绝对水平、买卖双方净差和成交证据应分别列示。未知的公允价没有被改写成可下单的价格。详见[主规划第五节](./2026-12-15-v7-action-value-plan.md)。
 
-## 四、如何复算与反驳
+## 五、从附件重新生成预算
 
-1. 取[第 4 轮证据附件](./2026-12-17-v7-round4-evidence.md)第六节的 domestic.py、market.sqlite 和 sp5.csv。上一轮五张核对表可省略。程序只读取原始市场输入、重建历史目标及检查字段是否存在。请在空目录运行，程序会重新生成同名 r4、r5 输出文件。
-2. 下方保存为 round5.py，使用 Python 3.12 正常运行 `python round5.py`，保留断言。四份目标从信号日算到下一信号日之前，截止 2026-09-30 之前。窗口开始前已经存在的目标在窗口内仍占 38 个分仓日。若仅筛信号日期会错数成 3,926。另按区间交集核回 3,964 的分母。订单用拟执行日切窗。旧原始输入和第 4 轮脚本均校验 SHA256。
-3. 生成 r5-orders、r5-funds、r5-exposures、r5-budget 四份 CSV。逐笔检查全额互换与买方日线字段存在性，不计算项目成交收益。费用用有理数，检查两个门槛正负两侧和加总恒等式。四舍五入差以原数为准。
-4. 合成账只检验执行次序和资金守恒。432 组交叉早开与延后、资金等待、是否有买方撮合、部分卖买、价格超限及事先可下单性。买入数量只看假定限价和已到账净款，不看未来成交价。参数只供检验，数目不代表成交概率。没有仿真整个策略、研究新规则或读取 20 期的后续收益来判定输赢。
-
-**还未过的关。** 交易所制度不代替本人回报单。两套目标可重复不保证历史发布日期无误。后续须处理主题回填、ETF 跟踪差、腾讯减法复权、份额折算假跳空。独立评审若支持进一步研究，仍需 Owner 决定是否写规则，再做六类完整合成行情、八问与风险画像、另行登记和授权。不能从本表直接进入历史验证、模拟盘或实盘。
-
-<details>
-<summary>round5.py · 复算脚本</summary>
+先按第 4 轮第六节提取三个脚本并准备五个输入文件。用 LF 保存脚本，把本附件原始 Markdown 保存为 `budget.md`，提取下方唯一带 source 标记的代码块。保留断言执行 `python round5.py`，它校验本次 `domestic.py` 和订单腿哈希并重新生成境内目标。表中记录数不含表头，文件哈希按字节计。
 
 ```python
-"""R5 planning only. No project return series. Use original R4 domestic.py and its two inputs."""
+from pathlib import Path
+import re
+body = Path('budget.md').read_text(encoding='utf-8').split('<!-- source '+'round5.py -->'+chr(10), 1)[1]
+fence = chr(96)*3
+source = re.match(fence+'python'+chr(10)+'(.*?)'+fence, body, re.S).group(1)
+Path('round5.py').write_bytes(source.encode('utf-8'))
+```
+
+| 文件 | 记录数 | SHA-256 |
+| --- | ---: | --- |
+| fix-premium.csv | 92 | `e7694cdeb6ed07fe04e5983b1800766dc94cb96c73ba43ce469c359e24148c40` |
+| fix-stress.csv | 3 | `df6d6c79d0f6c12e61c2fd55ed2f16e9ab9e0b8efe8c798127444ed75077e0de` |
+| fix-timing.csv | 10 | `1d79d2106ae5b8eed746a0202a62c1a9a3cffb11063ff7cc0484aef3d3f365e1` |
+| r5-budget.csv | 18 | `9a43cbc851a3c568ed330008a824afd937667e2d129a30c720f3ddf36bad67ca` |
+| r5-exposures.csv | 10 | `708d69fcbd57d1e13329519b8eb7ed470a9804279b84e8fbd5c9cf5622dbb414` |
+| r5-funds.csv | 8 | `acc9eee650344160d54ba6c4069d5b4e1801cc2982405c0a4b4a3aa838c239ce` |
+| r5-orders.csv | 92 | `03dc055591054b1eda2b790cb43471a13dcd1edd2ffe5c65cf3c12a4a000ce0a` |
+
+<!-- source round5.py -->
+```python
+"""R5 planning only. No project return series. Use revised R4 domestic.py and its three inputs."""
 import csv, itertools, runpy, hashlib, io, math
 from pathlib import Path
 from collections import Counter,defaultdict
@@ -123,11 +137,11 @@ from contextlib import redirect_stdout
 from fractions import Fraction as F
 def sha(file):
     with open(file,'rb') as x:return hashlib.file_digest(x,'sha256').hexdigest()
-assert sha('domestic.py')=='a7e931979d2055672d8828caa4bb0726f4e5c20ee6e7e514bc8549411579c63b'
+assert sha('domestic.py')=='1c3298f27594dd50bd741a7f87d1ae61bfd45ed7782c5eeb0831f7569c31525d'
 with redirect_stdout(io.StringIO()) as log:
     raw=runpy.run_path('domestic.py')
-print(*(x for x in log.getvalue().splitlines() if x.startswith('Not supplied')),sep='\n')
-assert sha('r4-legs.csv')=='5191d9f8dc6bc15ab3c713d118aafb1a351e9329c5724273e52cc9a676ae8837'
+print(*(x for x in log.getvalue().splitlines() if x.startswith(('MSCI gaps','calendar','dates','amount/noquote'))),sep='\n')
+assert sha('r4-legs.csv')=='f0bf42c6dec13d215a850dbed42ff4c00ba00cf22938055c421b4aadedcea70d'
 db,cal,paths,save=(raw[x] for x in ('db','cal','paths','put'))
 start,stop,change='2022-08-29','2026-09-30','2026-07-06'
 W,R,C='W','R','C'
@@ -154,6 +168,7 @@ for x,y in zip(rows[::2],rows[1::2],strict=True):
 save('r5-orders','路径 执行日 分仓 原因 卖出 买入 买入市场 七月六日分界 成交',rowout)
 print('events',turn,tags)
 print('common',purchases[W]&purchases[R])
+print('lens',len(legs[W]),len(legs[R]),len(legs[C]))
 assert [len(legs[k]) for k in (W,R,C)]==[22,41,29]
 assert len({(t,p) for t,p,a,b in legs[R]} & {(t,p) for t,p,a,b in legs[W]})==5
 assert (len(purchases[W]&purchases[R]),len(purchases[R]&purchases[C]))==(1,28)
@@ -170,8 +185,8 @@ for d in cal[:-1]:
             assert w in ('513500','513100')
             fund[w]+=1
             if w!=r:pairs[w,r]+=1
-assert sum(fund.values())==3964 and fund['513100']==3021 and sum(pairs.values())==3129
-assert pairs['513100','159509']==1544
+assert sum(fund.values())==3964 and fund['513100']==3021 and sum(pairs.values())==3539
+assert pairs['513100','159509']==1954
 # Independent count by intersecting four sets of signal intervals.
 other=Counter(); decision_only=0
 for (d,p),(w,old,r,h,c,q,rank) in paths.items():
@@ -193,29 +208,122 @@ for code in sorted(set(k[1] for k in fees)):
     lines.append([code,*vec,*[f(unit*(sum(vec[2:4])-sum(vec[:2]))*bp) for bp in (5,20)]])
 save('r5-funds','代码 W卖 W买 R卖 R买 C卖 C买 增量费5bp 增量费20bp',lines)
 assert abs(sum(v[-1]for v in lines)-float(cost(R,20)-cost(W,20)))<.000005
-# Risk budgets only. No positive selection, timing or premium credit without new evidence.
-# D is the gross annual NDX minus SPX spread in points. g is extra allocation advantage vs W.
-tilt=F(9,10)*(F(3021,3964)-F(1,2));q=F(9,10)*F(3129,3964)
+# Exposure diagnostics do not guess the missing MSCI scores or resimulate filtered accounts.
+gap=Counter(); mask={}
+for v in raw['ledger']:
+    d,t,p,old,r,w,h,c,kind,n,rank,chosen,qty,missing,trade=v
+    if missing:
+        assert w!=r and r=='159509'
+        gap[w,r]+=n
+    mask[d,p]=bool(missing)
+assert gap=={('513100','159509'):902,('513500','159509'):64}
+assert (sum(pairs.values())-sum(gap.values()),pairs['513100','159509']-gap['513100','159509'])==(2573,1052)
+print('without affected intervals',1052/2573)
+# Same dates as decision log, but mark ownership changes at T+1 (target day only,
+# not fills). Reconcile both window edges, preserving holdings at the left edge.
+inv=defaultdict(lambda:('P','P'));traded=Counter();dmap=defaultdict(list)
+for (d,p),(w,r) in grid.items():dmap[cal[cal.index(d)+1]].append((p,w,r))
+for d in cal:
+    for p,w,r in dmap[d]:inv[p]=(w,r)
+    if start<=d<stop:
+        for w,r in inv.values():
+            if w!=r:traded[w,r]+=1
+print('day shift',sum(traded.values()),traded['513100','159509'])
+save('fix-timing','W R 信号日计分仓日 次交易日起计 受美国50缺口影响',[[w,r,n,traded[w,r],gap[w,r]]for (w,r),n in pairs.most_common()])
+# Signal-time premiums. Unknown publication times -> scenario only, never a veto.
+from bisect import bisect_right
+from statistics import median
+def proxy(f):
+    px=raw['col'](f)
+    nav=raw['col'](f,'fund_nav','unit_nav','1')
+    keys=[d for d in nav if d>=raw['listed'][f]]; a={}; recent=[];same=[];paired={}
+    reset={'513100':'2022-01-13','513500':'2022-03-29'}.get(f,'')
+    for day in keys:
+        if day in px and day>reset:
+            y=100*(px[day]/nav[day]-1)
+            same.append(y)
+            paired[day]=y-median(same[-60:]) if len(same)>=60 else None
+    matched=list(paired)
+    for i,d in enumerate(cal[:-1]):
+        if i<2 or d not in px or d<=reset:continue
+        j=bisect_right(keys,cal[i-2])-1
+        if j<0 or keys[j]<=reset:continue
+        p=100*(px[d]/nav[keys[j]]-1)
+        recent.append(p)
+        jj=bisect_right(matched,cal[i-2])-1
+        a[d]=(keys[j],p,p-median(recent[-60:]) if len(recent)>=60 else None,
+              paired[matched[jj]] if jj>=0 else None)
+    return a
+pr={f:proxy(f) for f in set(x[1]for x in fees)}
+gaps=defaultdict(list);prem=[];alarms=Counter();altalarm=Counter()
+def show(v):return '不足' if v is None else round(v,6)
+for k,t,p,cat,s,b,ex,era,fill in rowout:
+    d=cal[cal.index(t)-1]
+    ns,x,_,_=pr[s][d];nb,y,dev,alt=pr[b][d]
+    assert max(ns,nb)<=cal[cal.index(d)-2]<d
+    gaps[k].append(y-x)
+    state='不足' if dev is None else '超线' if dev>5 else '未超'
+    if k=='R':
+        alarms[b,state]+=1
+        altalarm[b,'不足' if alt is None else '超线' if alt>5 else '未超']+=1
+    prem.append((k,d,p,s,ns,show(x),b,nb,show(y),show(y-x),show(dev),state,show(alt)))
+save('fix-premium','路径 信号日 分仓 卖 卖净值日 卖代理点 买 买净值日 买代理点 买减卖点 买方60日偏离 诊断 最近可配对日偏离',prem)
+summary=[]
+for k in 'WRC':
+    x=gaps[k]
+    summary.append([k,len(x),show(sum(x)),sum(a>=10 for a in x),sum(a<=-10 for a in x),show(sum(x)*float(100*unit))])
+save('fix-stress','路径 笔数 代理净差点 正向至少10点 负向至少10点 收敛压力账户年成本点',summary)
+print('premium stress',summary)
+print('alarms',alarms,altalarm)
+assert [alarms['159509',k]for k in ('超线','未超','不足')]==[4,4,4] and alarms['159529','未超']==4
+assert [(x[1],round(x[8],2))for x in prem if x[0]=='R' and x[6]=='159529']==[('2025-03-31',26.96),('2025-04-08',17.0),('2025-05-26',27.84),('2025-06-16',20.76)]
+# Positive evidence is halved once. Negative pressure and all costs are carried in full.
+tilt=F(9,10)*(F(fund['513100'],sum(fund.values()))-F(1,2))
+q=F(9,10)*F(sum(pairs.values()),sum(fund.values()))
+def evidence(v):return v/2 if v>0 else v
+def solve(v):return (2*v if v>0 else v)/q
+def fees_at(k,b,e):
+    return unit*sum((b if t in ('513500','513100') else e) for _,_,x,y in legs[k] for t in (x,y))
 out=[]
-def forecast(tag,bp,dr,dw,sat,D=0,g=0,unpaid=0,credit=0):
-    base=tilt*D/2
-    gain=q*g/2
-    w=base-cost(W,bp)-22*unit*dw
-    extra=gain-(cost(R,bp)-cost(W,bp))-unit*(41*dr-22*dw)
-    total=w+extra+sat-unpaid+credit
-    assert total==base+gain+sat-cost(R,bp)-41*unit*dr-unpaid+credit
-    min_g=(cost(R,bp)-cost(W,bp)+unit*(41*dr-22*dw))*2/q
-    req=(1-base-sat+cost(R,bp)+41*unit*dr+unpaid-credit)*2/q
-    out.append([tag,bp,dr,dw,float(sat),D,g,*map(f,(unpaid,credit,w,extra,total,min_g,req))])
-for b in (5,20):forecast('仅换仓费',b,0,0,0)
-for ds in [(10,10),(-10,-10),(10,-10),(-10,10)]:forecast('等待敏感性',20,*ds,0)
-for s in [F(-1,4),F(-19,10)]:forecast('卫星压力',20,0,0,s)
-forecast('共同等待加卫星',20,10,10,F(-1,4))
-for d in [-10,10]:forecast('静态偏向',20,0,0,0,d)
-forecast('补入其他净成本',20,0,0,0,unpaid=F(1,10))
-forecast('P额外成本抵扣',20,0,0,0,credit=F(1,10))
-save('r5-budget','名称 单边bp R等待bp W等待bp 卫星净点 D点 g点 额外成本点 P成本抵扣点 W主动预算点 R减W预算点 账户预算点 R减W平衡g 账户达1所需g',out)
-print('values',*[f(z)for z in (unit,tilt,q,cost(C,20),cost(R,20)-cost(C,20),2*(1+cost(R,20))/(F(9,10)*F(1544,3964)))])
+def forecast(tag,b=20,e=20,dr=0,dw=0,sat=0,D=0,extra=0,credit=0):
+    # sat = 0.1 * (satellite net - P net). credit for incremental P friction
+    # on the core only. extra includes all still-unaccounted core costs.
+    base=evidence(tilt*D)
+    wc=fees_at(W,b,e)+len(legs[W])*unit*dw
+    rc=fees_at(R,b,e)+len(legs[R])*unit*dr
+    def totals(g):
+        w=base-wc
+        inc=evidence(q*g)-(rc-wc)
+        total=w+inc+sat-extra+credit
+        assert total==base+evidence(q*g)+sat-rc-extra+credit
+        return w,inc,total
+    w,inc,total=totals(0)
+    lo,hi=solve(-inc),solve(1-total)
+    assert totals(lo)[1]==0 and totals(hi)[2]==1
+    eps=F(1,10000)
+    assert totals(lo-eps)[1]<0<totals(lo+eps)[1]
+    assert totals(hi-eps)[2]<1<totals(hi+eps)[2]
+    out.append([tag,b,e,dr,dw,f(sat),D,*map(f,(extra,credit,w,inc,total,lo,hi))])
+forecast('统一低费',5,5);forecast('统一压力')
+for i,j in [(10,10),(-10,-10),(10,-10),(-10,10)]:forecast('等待差异',dr=i,dw=j)
+for s in [F(-1,4),F(-19,10)]:forecast('卫星压力',sat=s)
+forecast('等待和卫星',dr=10,dw=10,sat=F(-1,4))
+for d in [-10,10]:forecast('静态偏向',D=d)
+forecast('账户多付',extra=F(1,10));forecast('P多付',credit=F(1,10))
+forecast('宽基低费',b=5);forecast('宽基低费与等待',b=5,dr=10,dw=-10)
+forecast('扩展低费',e=5)
+# If the satellite and SPX absolute returns are fixed, P moves with half of D.
+for d in [-10,10]:forecast('卫星收益与标普固定',D=d,sat=-F(d,20))
+save('r5-budget','名称 宽基单边bp 扩展单边bp R等待bp W等待bp 卫星相对净点 D点 额外成本点 P抵扣点 W主动预算点 R减W预算点 账户预算点 R减W平衡g 账户达1所需g',out)
+assert len(out)==18 and out[9][-1]>10 and out[15][-2]<0
+print('thresholds',f(q),f(tilt),f(2*(1+cost(R,20))/(F(9,10)*F(1954,3964))))
+# Synthetic order checks for distinct regimes. An earlier Shanghai close is not a fill.
+def mode(market,day):
+    return '无收盘竞价' if market=='沪' and day<change else '候选竞价'
+assert sum(mode(z[6],z[1])=='无收盘竞价' for z in rowout if z[0]==R)==13
+def post(day,supported,volume):return day>=change and supported and volume>0
+assert not post('2026-07-03',True,100) and not post(change,True,0) and not post(change,False,100) and post(change,True,100)
+
 # Synthetic cash accounting only. One old lot, sell as filled, buy using a known limit and available cash.
 cases=Counter()
 for sale_time,credit_minute,auction,oldlots,filled,buy_price,eligible in itertools.product(
@@ -245,14 +353,9 @@ for extra,base in [(5,20),(20,5),(20,20),(5,5)]:
     def amount(k):return unit*sum(side(a)+side(b) for _,_,a,b in legs[k])
     assert amount(R)-amount(W)==unit*(68*extra-30*base)
     print('cost sensitivity (other,broad,R-W)',extra,base,f(amount(R)-amount(W)))
-# Finite-difference benefit just above and below both thresholds.
-for row in out:
-    tag,b,dr,dw,sat,D,g,u,v,w,inc,total,g0,g1=row
-    assert abs(inc+g0*float(q)/2)<.000002
-    assert abs(total+g1*float(q)/2-1)<.000002
-    assert abs(total-w-inc-sat+u-v)<.000002
-    assert inc+(g0-.001)*float(q)/2<0<inc+(g0+.001)*float(q)/2
-    assert total+(g1-.001)*float(q)/2<1<total+(g1+.001)*float(q)/2
+assert sum(traded.values())==3535 and traded['513100','159509']==1954
+assert [(x[3],x[4])for x in summary]==[(0,0),(8,10),(4,5)]
+assert abs(summary[2][-1]-summary[1][-1]-.839722)<.000002
+assert abs(summary[1][-1]-summary[0][-1]+.368183)<.000002
+assert evidence(F(-10))==-10 and evidence(F(10))==5
 ```
-
-</details>

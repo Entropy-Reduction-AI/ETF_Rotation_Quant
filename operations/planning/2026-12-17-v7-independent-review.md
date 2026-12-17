@@ -1,5 +1,7 @@
 # V7 独立复审委托｜这条路线值得进入规则设计吗？
 
+> **已归档 · 2026-12-17**　[Opus · #409](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/a21553dd8e3073a1d49813dc8c69203d5faddfac/operations/reviews/2026-12-17-v7-independent-review-opus.md) 与 [Carbon · #408](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/baab168d65bb670c7abe861823e4a112475edaac/operations/reviews/2026-12-17-v7-independent-review-neon.md)已交付。以下保留对[原提交](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/839eeacb411d394494cab77a2770da56383652f0/operations/planning/2026-12-15-v7-action-value-plan.md)的历史委托，文内相对链接已固定到当时版本。复审后的结论与附件以[现行规划](./2026-12-15-v7-action-value-plan.md)为准。
+
 2026-12-17 · ETF_Rotation_Quant · 第 1 至 5 轮规划 · 只读研究 · 未冻结
 
 **请独立完成两件事。** 一是从第 1 轮开始，找出第一个可能改变结论的错误。二是站在研究合作者的角度，自选最有希望的方向，找一份能让我们改变判断的新证据。允许认为问题问错了，也欢迎提出这里没有列过的研究方法。请先各自成稿，再由 Owner 汇总。
@@ -8,8 +10,8 @@
 
 ## 先写下自己的预测，再看数字
 
-1. 先读[第 4 轮检验约定](./2026-12-17-v7-round4-protocol.md)与[计算前更正](./2026-12-17-v7-round4-industry-correction.md)，写下什么结果会改变你的判断。若已看过答案，注明已接触范围。尽量另写实现或手算关键行。
-2. 再核[主规划](./2026-12-15-v7-action-value-plan.md)、[第 4 轮原始复算记录](./2026-12-17-v7-round4-evidence.md)和[第 5 轮预测表与复算代码](./2026-12-17-v7-round5-budget.md)。复算不等于方法成立。缺输入就列出无法独立确认的项，不能自动判通过。
+1. 先读[第 4 轮检验约定](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/839eeacb411d394494cab77a2770da56383652f0/operations/planning/2026-12-17-v7-round4-protocol.md)与[计算前更正](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/839eeacb411d394494cab77a2770da56383652f0/operations/planning/2026-12-17-v7-round4-industry-correction.md)，写下什么结果会改变你的判断。若已看过答案，注明已接触范围。尽量另写实现或手算关键行。
+2. 再核[主规划](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/839eeacb411d394494cab77a2770da56383652f0/operations/planning/2026-12-15-v7-action-value-plan.md)、[第 4 轮原始复算记录](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/839eeacb411d394494cab77a2770da56383652f0/operations/planning/2026-12-17-v7-round4-evidence.md)和[第 5 轮预测表与复算代码](https://github.com/Entropy-Reduction-AI/ETF_Rotation_Quant/blob/839eeacb411d394494cab77a2770da56383652f0/operations/planning/2026-12-17-v7-round5-budget.md)。复算不等于方法成立。缺输入就列出无法独立确认的项，不能自动判通过。
 3. 限定在既有授权内。可读公开论文、交易所资料、公开项目和外部证据。不要替项目运行境内账户历史收益、打开已封存分歧期的事后输赢、接触保留的前向行情、改策略、改库或调参。新的收益检验需先说明样本、对照、成本、可见时点与否定条件，按项目权限另行登记。只读报告交 Owner，不相互传答案。
 
 ## 每个人都走完五轮
