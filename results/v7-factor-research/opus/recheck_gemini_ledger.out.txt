@@ -1,0 +1,5 @@
+break-even whipsaw prob at 5 bps: first-month formula 0.5769, full ledger 0.5848
+break-even whipsaw prob at 20 bps: first-month formula 0.5172, full ledger 0.5243
+ledger rows: 144 (expected 144); match 144, mismatch 0; largest money gap 5.00e-07
+rows at 5/20 bps: 96
+ledger recheck finished
