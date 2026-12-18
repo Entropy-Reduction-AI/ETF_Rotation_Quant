@@ -1,0 +1,43 @@
+item,count,windows_days,volume,vwap,open_high_low,family,expression
+KMID,1,1,0,0,1,candle (one day),($close-$open)/$open
+KLEN,1,1,0,0,1,candle (one day),($high-$low)/$open
+KMID2,1,1,0,0,1,candle (one day),($close-$open)/($high-$low+1e-12)
+KUP,1,1,0,0,1,candle (one day),"($high-Greater($open, $close))/$open"
+KUP2,1,1,0,0,1,candle (one day),"($high-Greater($open, $close))/($high-$low+1e-12)"
+KLOW,1,1,0,0,1,candle (one day),"(Less($open, $close)-$low)/$open"
+KLOW2,1,1,0,0,1,candle (one day),"(Less($open, $close)-$low)/($high-$low+1e-12)"
+KSFT,1,1,0,0,1,candle (one day),(2*$close-$high-$low)/$open
+KSFT2,1,1,0,0,1,candle (one day),(2*$close-$high-$low)/($high-$low+1e-12)
+OPEN0,1,1,0,0,1,price ratio (one day),$open/$close
+HIGH0,1,1,0,0,1,price ratio (one day),$high/$close
+LOW0,1,1,0,0,1,price ratio (one day),$low/$close
+VWAP0,1,1,0,1,0,price ratio (one day),$vwap/$close
+ROC,5,5/10/20/30/60,0,0,0,return,"Ref($close, %d)/$close"
+MA,5,5/10/20/30/60,0,0,0,level vs mean,"Mean($close, %d)/$close"
+STD,5,5/10/20/30/60,0,0,0,volatility,"Std($close, %d)/$close"
+BETA,5,5/10/20/30/60,0,0,0,trend fit,"Slope($close, %d)/$close"
+RSQR,5,5/10/20/30/60,0,0,0,trend fit,"Rsquare($close, %d)"
+RESI,5,5/10/20/30/60,0,0,0,trend fit,"Resi($close, %d)/$close"
+MAX,5,5/10/20/30/60,0,0,1,range position,"Max($high, %d)/$close"
+LOW,5,5/10/20/30/60,0,0,1,range position,"Min($low, %d)/$close"
+QTLU,5,5/10/20/30/60,0,0,0,range position,"Quantile($close, %d, 0.8)/$close"
+QTLD,5,5/10/20/30/60,0,0,0,range position,"Quantile($close, %d, 0.2)/$close"
+RANK,5,5/10/20/30/60,0,0,0,range position,"Rank($close, %d)"
+RSV,5,5/10/20/30/60,0,0,1,range position,"($close-Min($low, %d))/(Max($high, %d)-Min($low, %d)+1e-12)"
+IMAX,5,5/10/20/30/60,0,0,1,timing of extreme,"IdxMax($high, %d)/%d"
+IMIN,5,5/10/20/30/60,0,0,1,timing of extreme,"IdxMin($low, %d)/%d"
+IMXD,5,5/10/20/30/60,0,0,1,timing of extreme,"(IdxMax($high, %d)-IdxMin($low, %d))/%d"
+CORR,5,5/10/20/30/60,1,0,0,volume,"Corr($close, Log($volume+1), %d)"
+CORD,5,5/10/20/30/60,1,0,0,volume,"Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), %d)"
+CNTP,5,5/10/20/30/60,0,0,0,up-day count,"Mean($close>Ref($close, 1), %d)"
+CNTN,5,5/10/20/30/60,0,0,0,up-day count,"Mean($close<Ref($close, 1), %d)"
+CNTD,5,5/10/20/30/60,0,0,0,up-day count,"Mean($close>Ref($close, 1), %d)-Mean($close<Ref($close, 1), %d)"
+SUMP,5,5/10/20/30/60,0,0,0,gain/total move,"Sum(Greater($close-Ref($close, 1), 0), %d)/(Sum(Abs($close-Ref($close, 1)), %d)+1e-12)"
+SUMN,5,5/10/20/30/60,0,0,0,gain/total move,"Sum(Greater(Ref($close, 1)-$close, 0), %d)/(Sum(Abs($close-Ref($close, 1)), %d)+1e-12)"
+SUMD,5,5/10/20/30/60,0,0,0,gain/total move,"(Sum(Greater($close-Ref($close, 1), 0), %d)-Sum(Greater(Ref($close, 1)-$close, 0), %d)) /(Sum(Abs($close-Ref($close, 1)), %d)+1e-12)"
+VMA,5,5/10/20/30/60,1,0,0,volume,"Mean($volume, %d)/($volume+1e-12)"
+VSTD,5,5/10/20/30/60,1,0,0,volume,"Std($volume, %d)/($volume+1e-12)"
+WVMA,5,5/10/20/30/60,1,0,0,volume,"Std(Abs($close/Ref($close, 1)-1)*$volume, %d)/(Mean(Abs($close/Ref($close, 1)-1)*$volume, %d)+1e-12)"
+VSUMP,5,5/10/20/30/60,1,0,0,volume,"Sum(Greater($volume-Ref($volume, 1), 0), %d)/(Sum(Abs($volume-Ref($volume, 1)), %d)+1e-12)"
+VSUMN,5,5/10/20/30/60,1,0,0,volume,"Sum(Greater(Ref($volume, 1)-$volume, 0), %d)/(Sum(Abs($volume-Ref($volume, 1)), %d)+1e-12)"
+VSUMD,5,5/10/20/30/60,1,0,0,volume,"(Sum(Greater($volume-Ref($volume, 1), 0), %d)-Sum(Greater(Ref($volume, 1)-$volume, 0), %d)) /(Sum(Abs($volume-Ref($volume, 1)), %d)+1e-12)"
