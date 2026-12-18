@@ -1,0 +1,8 @@
+A steady (60% up days)            ret121 +0.200  cntp +0.602  ID -0.203  sumd +0.432  rsq +0.999  maxday +0.002  last63 +0.048
+B jumpy (5 up days)               ret121 +0.200  cntp +0.022  ID +0.957  sumd +0.377  rsq +0.881  maxday +0.071  last63 +0.098
+A re-ordered, gains first         ret121 +0.200  cntp +0.602  ID -0.203  sumd +0.432  rsq +0.572  maxday +0.002  last63 -0.079
+A re-ordered, gains last          ret121 +0.200  cntp +0.602  ID -0.203  sumd +0.432  rsq +0.586  maxday +0.002  last63 +0.147
+daily corr N,S 0.883 | corr(up-day diff, 12-1 diff) +0.406 | share of up-day diff explained by the return 0.16
+sd of up-day ratio diff 0.0259 (= 6.0 days) | ID tie-break disagrees with 12-1 in 47.4% of windows
+downside-beta order N>S in 98.3% of 360 month-ends, flips 0.6% of months
+all synthetic counterexamples behave as expected
