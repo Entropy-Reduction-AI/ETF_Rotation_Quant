@@ -1,0 +1,9 @@
+path_id,scenario,period_t,holding_month,t0_incumbent,signal_winner,score_margin,pA_start,pB_start,rA_month,rB_month,pA_end,pB_end
+P1_whipsaw,short_whipsaw_and_recover,0,m1,A(513100),B,0.005,1.0,1.0,0.03,0.01,1.03,1.01
+P1_whipsaw,short_whipsaw_and_recover,1,m2,A(513100),A,0.025,1.03,1.01,0.02,0.015,1.0506,1.02515
+P1_whipsaw,short_whipsaw_and_recover,2,m3,A(513100),A,0.03,1.0506,1.02515,0.015,0.01,1.066359,1.0354015
+P1_whipsaw,short_whipsaw_and_recover,3,m4,A(513100),A,0.035,1.066359,1.0354015,0.02,0.015,1.08768618,1.05093252
+P2_trend,sustained_trend_expansion,0,m1,A(513100),B,0.005,1.0,1.0,0.01,0.04,1.01,1.04
+P2_trend,sustained_trend_expansion,1,m2,A(513100),B,0.035,1.01,1.04,0.01,0.035,1.0201,1.0764
+P2_trend,sustained_trend_expansion,2,m3,A(513100),B,0.06,1.0201,1.0764,0.005,0.03,1.0252005,1.108692
+P2_trend,sustained_trend_expansion,3,m4,A(513100),B,0.085,1.0252005,1.108692,0.005,0.025,1.0303265,1.1364093
