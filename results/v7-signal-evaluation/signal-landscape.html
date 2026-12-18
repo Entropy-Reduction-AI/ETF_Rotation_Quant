@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Signal Landscape · 市场状态与动量排名的预测力</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --font-size-base: 15px;
+  --background: #fff;
+  --foreground: #192632;
+  --muted-foreground: #506273;
+  --border: #dbe2e8;
+  --popover: #fff;
+  --popover-foreground: #172330;
+  --viz-series-1: #147fdd;
+  --viz-series-2: #e67423;
+  --up: #1169af;
+  --down: #ac4b0d;
+  --hover: #f0f5f9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #13191f;
+    --foreground: #ecf2f8;
+    --muted-foreground: #acbdcc;
+    --border: #344451;
+    --popover: #253645;
+    --popover-foreground: #f6f9fc;
+    --viz-series-1: #83c3ff;
+    --viz-series-2: #f59a56;
+    --up: #94ccff;
+    --down: #ffab6c;
+    --hover: #202d38;
+  }
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: var(--font-size-base)/1.5 Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+main { max-width: 1024px; margin: auto; padding: clamp(14px, 3vw, 36px) clamp(12px, 3vw, 32px) }
+h1, p, figure { margin: 0 }
+h1 { font-size: clamp(20px, 2.6vw, 26px); line-height: 1.35; letter-spacing: .01em }
+.kicker { font-size: 12px; font-weight: 600; color: var(--muted-foreground); letter-spacing: .12em; margin-bottom: 6px }
+.memo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0 16px }
+.jump { font-size: 14px; padding: 5px 12px }
+.jump strong { font-weight: 650; margin-left: 5px }
+.jump[aria-pressed="true"] { border-color: var(--muted-foreground) }
+.up { color: var(--up) }
+.down { color: var(--down) }
+.viz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px }
+.tabular-nums { font-variant-numeric: tabular-nums }
+.text-small { font-size: 13px }
+.text-muted { color: var(--muted-foreground) }
+.vdetail { border-block: 1px solid var(--border); padding-block: 10px; font-size: 14px }
+.vdetail span { white-space: nowrap }
+.vcontrols { gap: 10px 16px; padding-block: 3px }
+.vtrack { display: grid; align-items: center; gap: 0 }
+button {
+  font: inherit; font-size: 14px; color: inherit; border-radius: 30px; border: 1px solid var(--border);
+  padding: 8px 18px; background: var(--background); cursor: pointer; white-space: nowrap;
+}
+@media (hover: hover) { button:hover { background: var(--hover); border-color: var(--muted-foreground) } }
+.vview[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground) }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--viz-series-1); outline-offset: 3px }
+input[type=range] { margin: 0; width: 100%; accent-color: var(--foreground); cursor: ew-resize; height: 26px }
+.cursor-interaction { cursor: crosshair }
+.tooltip { white-space: nowrap; border: 1px solid var(--border); border-radius: 5px; padding: 5px 9px }
+.note { margin-top: 10px; max-width: 62em }
+@media (pointer: coarse) {
+  button, input[type=range] { min-height: 44px }
+}
+@media (max-width: 550px) {
+  .memo { gap: 5px 8px; margin-block: 8px 12px }
+  .jump { font-size: 13px; padding-inline: 10px }
+  .vdetail { display: grid; gap: 3px; padding-block: 7px; font-size: 13px }
+  .vdetail .vresult { grid-row: 1 }
+  .vcontrols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px }
+  .vtrack { grid-area: 1 / 1 / 2 / 3 }
+  .vdate { font-weight: 600 }
+  .text-small { font-size: 12px }
+  .note { margin-top: 6px }
+}
+</style>
+<style>
+#vq-ic-landscape {display:grid;gap:calc(var(--font-size-base) * .5);grid-template-columns:minmax(0,1fr)}
+#vq-ic-landscape .vplot {position:relative;min-width:0}
+#vq-ic-landscape .vplane {width:100%;display:block;touch-action:pan-y}
+#vq-ic-landscape .vplane text {font-size:12px;fill:var(--foreground);font-variant-numeric:tabular-nums}
+#vq-ic-landscape .vplane .axis-title {font-weight:500}
+#vq-ic-landscape .vp {color:var(--viz-series-1)}
+#vq-ic-landscape .vn {color:var(--viz-series-2)}
+#vq-ic-landscape .vtrack {min-width:104px;flex:1}
+#vq-ic-landscape .vdetail {justify-content:space-between}
+#vq-ic-landscape .vgroup {color:var(--muted-foreground)}
+#vq-ic-landscape .vresult {font-weight:500}
+#vq-ic-landscape .tooltip {position:absolute;pointer-events:none;background:var(--popover);color:var(--popover-foreground);z-index:2}
+#vq-ic-landscape .tooltip[hidden] {display:none}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">SIGNAL LANDSCAPE</p>
+<h1>长短期都在涨，动量排名与后续涨幅的相关性却有正有负</h1>
+<p class="memo tabular-nums">
+  <button type="button" class="jump" data-date="2007-03-30" aria-pressed="true">2007 年 3 月 <strong class="up">+0.799</strong></button>
+  <button type="button" class="jump" data-date="2007-10-31" aria-pressed="false">2007 年 10 月 <strong class="down">−0.915</strong></button>
+  <span class="text-small text-muted">点选月份，对照随后 20 个交易日的 Rank IC</span>
+</p>
+<noscript>请在启用 JavaScript 的浏览器中打开本地文件，或查看评审正文的静态图。</noscript>
+<figure id="vq-ic-landscape" aria-label="市场状态与动量排名的预测力">
+  <figcaption class="viz-row text-small text-muted" style="justify-content:space-between">
+    <span>17 个指数 · 2007.01–2015.11 · 107 期</span>
+    <span><span class="vp">▲</span> 正相关　<span class="vn">▼</span> 负相关　大小表示强弱</span>
+  </figcaption>
+  <div class="vplot">
+    <svg class="vplane" role="img" aria-label="横轴是旧项目基准过去250日涨跌，纵轴是过去20日涨跌。每个点代表一个月末，向上代表随后20个交易日的排名相关为正，向下为负。立体视图的高度表示同一相关系数。"></svg>
+    <div class="tooltip tabular-nums text-small" role="tooltip" hidden></div>
+  </div>
+  <div class="viz-row tabular-nums text-small vdetail" aria-live="polite"><span class="vwhen"></span><span class="vresult"></span><span class="vgroup"></span></div>
+  <div class="viz-row vcontrols">
+    <button type="button" class="btn vplay">播放</button>
+    <label class="form-label vtrack">
+      <span class="viz-row text-small tabular-nums" style="justify-content:space-between"><span>决策月末</span><output class="vdate" for="vq-range"></output></span>
+      <input type="range" min="0" max="106" step="1" value="2" class="form-range" id="vq-range">
+    </label>
+    <button type="button" class="btn vview" aria-pressed="false">立体视图</button>
+  </div>
+</figure>
+<script>
+(()=>{
+const root=document.getElementById("vq-ic-landscape"),Q=q=>root.querySelector(q);
+// rank-ic.csv @ c74967af6e41c5ee0aa4acf9e9067d56b44a5e3d
+// Complete rows only, in chronological order. Source returns are fractions.
+// asof, prior250, prior20, ic_blend, label_end
+const observations=[
+  ["2007-01-31", 0.9347586820, 0.1190689178, 0.0895706196, "2007-03-07"],
+  ["2007-02-28", 0.9693231565, -0.0047544807, 0.7170055130, "2007-03-28"],
+  ["2007-03-30", 1.0734689656, 0.0792620440, 0.7990196078, "2007-04-27"],
+  ["2007-04-30", 1.3516556246, 0.1923061306, -0.5623091181, "2007-06-04"],
+  ["2007-05-31", 1.2411779320, 0.0924868998, -0.4149792181, "2007-06-28"],
+  ["2007-06-29", 1.2215097262, -0.0085416938, 0.4504657179, "2007-07-27"],
+  ["2007-07-31", 1.4982849719, 0.1125995739, 0.7418762890, "2007-08-28"],
+  ["2007-08-31", 1.8765117306, 0.1060509759, 0.0663392666, "2007-09-28"],
+  ["2007-09-28", 1.8612609833, 0.0534532953, 0.1852762131, "2007-11-02"],
+  ["2007-10-31", 1.7983098401, 0.0519846307, -0.9147763829, "2007-11-28"],
+  ["2007-11-30", 1.2173345493, -0.1058365743, -0.3353818477, "2007-12-28"],
+  ["2007-12-28", 1.1243662170, 0.0861747453, 0.5877305038, "2008-01-29"],
+  ["2008-01-31", 0.5246268112, -0.1343189149, 0.5282571228, "2008-03-06"],
+  ["2008-02-29", 0.4986775279, -0.0610615368, -0.4594608463, "2008-03-28"],
+  ["2008-03-31", 0.2415368956, -0.1514950027, -0.3511362615, "2008-04-29"],
+  ["2008-04-30", 0.1331002691, 0.0929787478, -0.0871166300, "2008-05-30"],
+  ["2008-05-30", -0.0718745201, -0.0549401487, 0.2040575094, "2008-06-30"],
+  ["2008-06-30", -0.2573090828, -0.1846228569, -0.2475490196, "2008-07-28"],
+  ["2008-07-31", -0.2818758436, 0.0178851575, -0.0931943768, "2008-08-28"],
+  ["2008-08-29", -0.4286140617, -0.1018075764, -0.5830297996, "2008-10-06"],
+  ["2008-09-26", -0.4951759900, -0.0536136541, 0.5918731476, "2008-10-31"],
+  ["2008-10-31", -0.6304203357, -0.2433999732, -0.3073155262, "2008-11-28"],
+  ["2008-11-28", -0.5726583006, 0.0449715553, 0.4122702490, "2008-12-26"],
+  ["2008-12-31", -0.5899899745, -0.0345900280, -0.3666462982, "2009-02-06"],
+  ["2009-01-23", -0.5666615399, 0.0476765529, 0.0564764616, "2009-02-27"],
+  ["2009-02-27", -0.5124562600, 0.0191257686, 0.1459227742, "2009-03-27"],
+  ["2009-03-31", -0.3592422313, 0.1588725976, -0.2011036552, "2009-04-29"],
+  ["2009-04-30", -0.2291602663, 0.0523882667, -0.4920249103, "2009-06-02"],
+  ["2009-05-27", -0.2631181450, 0.0822899713, -0.1055864283, "2009-06-26"],
+  ["2009-06-30", -0.0006549652, 0.0757540150, 0.3605150892, "2009-07-28"],
+  ["2009-07-31", 0.1642446827, 0.1190498830, -0.9085343829, "2009-08-28"],
+  ["2009-08-31", 0.0862266219, -0.1670180974, 0.3011692156, "2009-09-28"],
+  ["2009-09-30", 0.3023623191, 0.0486419126, -0.0773006717, "2009-11-05"],
+  ["2009-10-30", 0.6513756515, 0.0454167486, 0.2862416502, "2009-11-27"],
+  ["2009-11-30", 0.7496027384, 0.0415881757, 0.5362890140, "2009-12-28"],
+  ["2009-12-31", 0.7733581259, 0.0069512388, 0.6118946582, "2010-01-29"],
+  ["2010-01-29", 0.5546049035, -0.0867702452, 0.2271335957, "2010-03-05"],
+  ["2010-02-26", 0.4752352935, -0.0217484592, -0.1838235294, "2010-03-26"],
+  ["2010-03-31", 0.4395312381, 0.0193448365, 0.5712547955, "2010-04-29"],
+  ["2010-04-30", 0.2999044774, -0.0555716052, 0.4387254902, "2010-05-31"],
+  ["2010-05-31", 0.1193420165, -0.0937195049, -0.0712094516, "2010-07-01"],
+  ["2010-06-30", -0.0575332391, -0.0864875414, -0.4843292692, "2010-07-28"],
+  ["2010-07-30", -0.0842438896, 0.1169384955, 0.6257673422, "2010-08-27"],
+  ["2010-08-31", -0.0261841616, -0.0093485932, 0.0614252468, "2010-10-08"],
+  ["2010-09-30", -0.0421880376, 0.0305647695, -0.5297364576, "2010-11-04"],
+  ["2010-10-29", 0.0663738467, 0.1428806101, 0.1250766636, "2010-11-26"],
+  ["2010-11-30", -0.0548231318, -0.0649648675, -0.4485294118, "2010-12-28"],
+  ["2010-12-31", 0.0014328820, -0.0008058490, -0.0343558541, "2011-01-31"],
+  ["2011-01-31", -0.0373537477, -0.0077265208, -0.4643748661, "2011-03-07"],
+  ["2011-02-28", 0.1051612397, 0.0760774681, -0.2383299577, "2011-03-28"],
+  ["2011-03-31", 0.0372753398, 0.0029689853, 0.4083385194, "2011-05-03"],
+  ["2011-04-29", 0.0093834988, -0.0059867434, 0.2527609265, "2011-05-30"],
+  ["2011-05-31", 0.1152624033, -0.0526681162, -0.3079756920, "2011-06-29"],
+  ["2011-06-30", 0.1242549803, 0.0053338416, -0.2785278170, "2011-07-28"],
+  ["2011-07-29", 0.1359600569, -0.0166203991, 0.1103617620, "2011-08-26"],
+  ["2011-08-31", 0.0356789989, -0.0359284261, -0.1459227742, "2011-09-29"],
+  ["2011-09-30", -0.0462937378, -0.0734843130, 0.0908534383, "2011-11-04"],
+  ["2011-10-31", -0.1179404661, 0.0530770284, -0.3053342082, "2011-11-28"],
+  ["2011-11-30", -0.1316491403, -0.0640599062, 0.2638038796, "2011-12-28"],
+  ["2011-12-30", -0.1900426032, -0.0579561777, 0.3574949366, "2012-02-07"],
+  ["2012-01-31", -0.1324045557, 0.0514171072, -0.8245404980, "2012-02-28"],
+  ["2012-02-29", -0.1198196191, 0.0756301116, 0.3818299907, "2012-03-28"],
+  ["2012-03-30", -0.1410165234, -0.0490625872, -0.1845031012, "2012-05-04"],
+  ["2012-04-27", -0.1096578955, 0.0184965659, -0.7264939038, "2012-05-29"],
+  ["2012-05-31", -0.0948449376, -0.0301209408, 0.2429449682, "2012-06-29"],
+  ["2012-06-29", -0.0618063428, -0.0372451912, 0.3970516598, "2012-07-27"],
+  ["2012-07-31", -0.1460834047, -0.0314158023, 0.1226994789, "2012-08-28"],
+  ["2012-08-31", -0.0593588240, -0.0321258119, -0.1239264737, "2012-09-28"],
+  ["2012-09-28", -0.0302069008, 0.0377849988, -0.1389066178, "2012-11-02"],
+  ["2012-10-31", -0.0080212305, 0.0096977041, 0.3570554835, "2012-11-28"],
+  ["2012-11-30", -0.0596760486, -0.0523786071, -0.2714436342, "2012-12-28"],
+  ["2012-12-31", 0.1249803055, 0.1315471677, 0.1786738020, "2013-01-31"],
+  ["2013-01-31", 0.1197789477, 0.0636596694, -0.3364032715, "2013-03-07"],
+  ["2013-02-28", 0.0931676551, 0.0260921414, -0.2678140762, "2013-03-28"],
+  ["2013-03-29", 0.0131177134, -0.0359280952, 0.5721311114, "2013-05-03"],
+  ["2013-04-26", 0.0300737857, -0.0343962415, 0.0833844424, "2013-05-29"],
+  ["2013-05-31", 0.0971044633, 0.0429436505, 0.7251539201, "2013-07-03"],
+  ["2013-06-28", -0.0350468910, -0.1188121389, 0.6670755392, "2013-07-26"],
+  ["2013-07-31", 0.0191642272, 0.0163748370, -0.1593137255, "2013-08-28"],
+  ["2013-08-30", 0.0648721029, 0.0143508454, 0.6427293711, "2013-10-08"],
+  ["2013-09-30", 0.1000477924, 0.0402734900, -0.2478529473, "2013-11-04"],
+  ["2013-10-31", 0.1172578096, 0.0115807015, -0.0453709466, "2013-11-28"],
+  ["2013-11-29", 0.1931456206, 0.0244222243, 0.5171568627, "2013-12-27"],
+  ["2013-12-31", 0.1382430043, -0.0267519118, 0.5840495194, "2014-01-29"],
+  ["2014-01-30", -0.0262605418, -0.0467189747, 0.4598406750, "2014-03-06"],
+  ["2014-02-28", -0.0675036901, -0.0133114264, -0.2786990607, "2014-03-28"],
+  ["2014-03-31", -0.0337204292, -0.0173388091, -0.1815952287, "2014-04-29"],
+  ["2014-04-30", -0.0064398917, -0.0007464412, 0.4341972980, "2014-05-30"],
+  ["2014-05-30", -0.0524853294, 0.0127246390, 0.2808093722, "2014-06-30"],
+  ["2014-06-30", 0.0465090102, 0.0162595103, -0.7869872155, "2014-07-28"],
+  ["2014-07-31", 0.1231281099, 0.0662853119, -0.3235294118, "2014-08-28"],
+  ["2014-08-29", 0.1116763482, 0.0156841381, 0.4453991083, "2014-09-29"],
+  ["2014-09-30", 0.0797969107, 0.0250974282, 0.1606376758, "2014-11-04"],
+  ["2014-10-31", 0.1144723624, 0.0261908840, 0.3531576384, "2014-11-28"],
+  ["2014-11-28", 0.2140220106, 0.0978402203, 0.5849173386, "2014-12-26"],
+  ["2014-12-31", 0.4663692713, 0.1354422933, -0.7578174324, "2015-01-30"],
+  ["2015-01-30", 0.4429357869, -0.0262360274, -0.0627310544, "2015-03-06"],
+  ["2015-02-27", 0.4754500947, 0.0116774171, 0.5224363945, "2015-03-27"],
+  ["2015-03-31", 0.6748153728, 0.1016938711, 0.4665446831, "2015-04-29"],
+  ["2015-04-30", 0.8699821788, 0.1145016524, 0.3641938146, "2015-05-29"],
+  ["2015-05-29", 0.9308017022, 0.0181091386, -0.8993871801, "2015-06-29"],
+  ["2015-06-30", 0.7823999987, -0.0895831880, -0.5877305038, "2015-07-28"],
+  ["2015-07-31", 0.5444060221, 0.0002468191, 0.1422440488, "2015-08-28"],
+  ["2015-08-31", 0.3490941027, -0.0878113983, -0.2750158132, "2015-09-30"],
+  ["2015-09-30", 0.2710172135, -0.0509651568, 0.6110434048, "2015-11-04"],
+  ["2015-10-30", 0.4081470052, 0.0911310666, 0.5528272215, "2015-11-27"],
+  ["2015-11-30", 0.3506086205, 0.0245877626, 0.3063725490, "2015-12-28"]
+];
+const series=observations.map(([date,longRet,shortRet,z,at],i)=>({
+  date,x:longRet*100,y:shortRet*100,z,at,i,g:(longRet>0?2:0)+(shortRet>0?1:0)
+}));
+const plot=Q(".vplot"),svg=Q(".vplane"),slider=Q("input"),play=Q(".vplay"),view=Q(".vview"),tip=Q(".tooltip");
+const jumps=[...document.querySelectorAll(".jump")];
+const F="var(--foreground)",B="var(--border)",pos="var(--viz-series-1)",neg="var(--viz-series-2)";
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const states=["长短皆跌","长跌短涨","长涨短跌","长短皆涨"];
+const summaries=states.map((name,i)=>{const g=series.filter(d=>d.g===i);return {name,n:g.length,v:g.reduce((sum,d)=>sum+d.z,0)/g.length}});
+const signed=(x,n=3)=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(n);
+const pct=x=>signed(x,1)+"%";
+const S=(tag,attr,p=svg)=>{const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const a in attr)el.setAttribute(a,attr[a]);p.appendChild(el);return el};
+const label=(x,y,t,anchor="middle",other={})=>{const p=S("text",{x,y,"text-anchor":anchor,"dominant-baseline":"middle",...other});p.textContent=t;return p};
+const line=(a,b,color=B,width=1,opacity=1,pr=svg)=>S("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,"stroke-width":width,opacity},pr);
+const path=pts=>pts.map((p,i)=>(i?"L":"M")+p[0]+","+p[1]).join(" ");
+const span=(arr,pad)=>{const [lo,hi]=[Math.min(...arr),Math.max(...arr)];const t=(hi-lo)*pad;return [lo-t,hi+t]};
+const toUnit=domain=>a=>(a-domain[0])/(domain[1]-domain[0]);
+const xd=span([0,...series.map(d=>d.x)],.035),yd=span([0,...series.map(d=>d.y)],.046);
+const X=toUnit(xd),Y=toUnit(yd);
+const Z=toUnit(span([-1,1,...series.map(d=>d.z)],0));
+const ticks=(domain,n)=>{const raw=(domain[1]-domain[0])/n,h=10**Math.floor(Math.log10(raw)),k=[1,2,5,10].map(v=>v*h).find(v=>v>=.8*raw);const t=[];for(let x=Math.ceil(domain[0]/k)*k;x<=domain[1];x+=k)t.push(x);return t};
+const lut=(a,b,t)=>a+(b-a)*t;
+let index=2,dim=0,goal=0,autoplay=0,flight=0,frame=0,positions=[],motion=0;
+let W,H,project,paintSelected;
+function detail(){
+ const d=series[index],g=summaries[d.g];
+ Q(".vdate").textContent=d.date;
+ for(const button of jumps)button.setAttribute("aria-pressed",String(button.dataset.date===d.date));
+ Q(".vwhen").textContent="250 日 "+pct(d.x)+"　20 日 "+pct(d.y);
+ Q(".vresult").textContent="截至 "+d.at+"　IC "+signed(d.z);
+ Q(".vgroup").textContent=g.name+" "+g.n+" 期 · 全样本均值 "+signed(g.v);
+ slider.value=index;
+ slider.setAttribute("aria-valuetext",d.date+"，后续排名相关 "+signed(d.z));
+}
+function measures(){
+ const box=svg.getBoundingClientRect(),placed=[];
+ const nodes=[...svg.querySelectorAll("text")].sort((a,b)=>Number(a.dataset.optional||0)-Number(b.dataset.optional||0));
+ for(const el of nodes){
+  const b=el.getBoundingClientRect();
+  if(el.dataset.optional && (b.x<box.left||b.right>box.right||b.top<box.top||b.bottom>box.bottom||placed.some(v=>!(b.right+4<=v.left||v.right+4<=b.left||b.bottom+4<=v.top||v.bottom+4<=b.top)))){el.remove();continue}
+  placed.push(b);
+ }
+}
+function render(){
+ W=Math.floor(plot.getBoundingClientRect().width);
+ if(W<1)return;
+ H=Math.round(Math.min(448,Math.max(340,W*.62)));
+ const compact=W<520,A=64,R=W-lut(10,60,dim),T=8,D=H-52;
+ const w=R-A,h=D-T,inset=compact?10:13;
+ const xScale=w-2*inset,yScale=h-2*inset;
+ const trans=dim>0&&dim<1;
+ const xy=(a,b,c=0)=>[A+inset+xScale*(a*(1-.26*dim)+b*dim*.26),D-inset-yScale*((1-dim)*b+dim*(.32+.36*b+.30*(Z(c)-.5)*2))];
+ project=(d,c=d.z)=>xy(X(d.x),Y(d.y),c);
+ svg.replaceChildren();
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);
+ svg.setAttribute("height",H);
+ S("rect",{x:A,y:T,width:w,height:h,fill:"none",stroke:B,"data-chart-frame":""});
+ const xt=ticks(xd,compact?5:6),yt=ticks(yd,compact?4:6);
+ if(compact&&xt.length>4)xt.length=4;
+ if(!xt.includes(0))xt.push(0);
+ if(!yt.includes(0))yt.push(0);
+ if(dim>0){
+  S("polygon",{points:[xy(0,0),xy(1,0),xy(1,1),xy(0,1)].join(" "),fill:F,opacity:.038*dim});
+  line(xy(0,0,-1),xy(1,0,-1),B,1,dim);
+ }
+ for(const a of xt){
+  const l=xy(X(a),0),u=xy(X(a),1);
+  line(l,u,a===0?F:B,a===0?1.25:1,a===0?.5:.75);
+  if(dim>0)line(l,xy(X(a),0,-1),B,1,.65*dim);
+  if(!trans)label(l[0],D+14,String(a).replace("-","−"),"middle",{"data-optional":"1"});
+ }
+ for(const b of yt){
+  const l=xy(0,Y(b)),r=xy(1,Y(b));
+  line(l,r,b===0?F:B,b===0?1.25:1,b===0?.5:.75);
+  if(dim>0)line(r,[R,l[1]],B,1,.68*dim);
+  if(!trans)label(dim?R+5:A-8,l[1],String(b).replace("-","−"),dim?"start":"end",{"data-optional":"1"});
+ }
+ if(!trans){
+  label((A+R)/2,H-12,"基准过去 250 日涨跌（%）","middle",{class:"axis-title","data-axis":"x"});
+  const lx=dim?W-10:12,ly=(T+D)/2;
+  label(lx,ly,"基准过去 20 日涨跌（%）","middle",{class:"axis-title","data-axis":"y",transform:"rotate(-90 "+lx+" "+ly+")"});
+  if(dim){
+   const a=xy(0,0,-1),b=xy(0,0,1);
+   line(a,b,F,1,.5);
+   for(const k of [-1,-.5,0,.5,1]){
+    const p=xy(0,0,k);line([p[0]-4,p[1]],p,F,1,.6);
+    label(p[0]-9,p[1],k===0?"0":signed(k,1),"end",{"data-optional":"1"});
+   }
+   label(12,ly,"随后 20 日 Rank IC","middle",{class:"axis-title","data-axis":"z",transform:"rotate(-90 12 "+ly+")"});
+  }
+ }
+ positions=series.map(d=>project(d));
+ const depth=S("g",{}),trace=S("g",{}),marks=S("g",{}),high=S("g",{});
+ const mark=(p,z,r,alpha,layer)=>{
+  const y=z>0?1:-1;
+  const t=[[p[0],p[1]-r*y],[p[0]-.9*r,p[1]+.72*r*y],[p[0]+.9*r,p[1]+.72*r*y]];
+  return S("path",{d:path(t)+"Z",fill:z>0?pos:neg,opacity:alpha},layer)
+ };
+ const radius=z=>(compact?2:2.3)+(compact?4.5:6)*Math.sqrt(Math.abs(z));
+ series.forEach((d,i)=>{
+  const p=positions[i];
+  if(dim)line(project(d,0),p,F,1,.105*dim,depth);
+  mark(p,d.z,radius(d.z),.72-.19*dim,marks);
+ });
+ paintSelected=(at=index)=>{
+  trace.replaceChildren();high.replaceChildren();
+  const d=series[index],prev=series[Math.floor(at)],next=series[Math.ceil(at)],k=at-Math.floor(at);
+  const q={x:lut(prev.x,next.x,k),y:lut(prev.y,next.y,k),z:lut(prev.z,next.z,k)};
+  const p=project(q),base=project(q,0);
+  const trail=positions.slice(Math.max(0,Math.floor(at)-4),Math.floor(at)+1);
+  if(k)trail.push(p);
+  for(let t=1;t<trail.length;t++)line(trail[t-1],trail[t],F,1.35,.13+.55*t/trail.length,trace);
+  if(dim){
+    line(base,p,F,1.6,.85*dim,high);
+    S("circle",{cx:base[0],cy:base[1],r:2.5,fill:F},high);
+  }
+  const rr=radius(d.z);
+  S("circle",{cx:p[0],cy:p[1],r:rr+2.4,fill:"var(--background)",stroke:F,"stroke-width":1.55,"data-cursor":""},high);
+  mark(p,d.z,rr,1,high);
+ };
+ paintSelected();
+ if(!trans)measures();
+ S("rect",{x:A,y:T,width:w,height:h,fill:"transparent","data-chart-hit":"",class:"cursor-interaction"});
+}
+function stop(){
+ clearInterval(autoplay);autoplay=0;play.textContent="播放";
+ Q(".vdetail").setAttribute("aria-live","polite");
+}
+function choose(i,animate=false){
+ cancelAnimationFrame(motion);
+ let a=index;index=i;detail();tip.hidden=true;
+ if(!paintSelected)return;
+ if(!animate||reduced.matches||Math.abs(a-index)!==1){paintSelected();return}
+ const ts=performance.now();
+ function tick(t){let v=Math.max(0,Math.min(1,(t-ts)/270));paintSelected(lut(a,index,v*v*(3-2*v)));if(v<1)motion=requestAnimationFrame(tick)}
+ motion=requestAnimationFrame(tick);
+}
+function nearest(e){
+ const b=svg.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+ let best=-1,min=e.pointerType==="touch"?36:23;
+ positions.forEach(([u,v],i)=>{const l=Math.hypot(x-u,y-v);if(l<min){best=i;min=l}});
+ return best;
+}
+svg.addEventListener("pointermove",e=>{
+ if(autoplay||e.pointerType==="touch")return;
+ let i=nearest(e);tip.hidden=i<0;if(i<0)return;
+ const d=series[i],p=positions[i];
+ tip.textContent=d.date+"　Rank IC "+signed(d.z);
+ tip.style.left=Math.max(1,Math.min(W-tip.offsetWidth-1,p[0]-tip.offsetWidth/2))+"px";
+ tip.style.top=(p[1]>52?p[1]-tip.offsetHeight-10:p[1]+12)+"px";
+});
+svg.addEventListener("pointerleave",()=>tip.hidden=true);
+svg.addEventListener("click",e=>{const i=nearest(e);if(i!==-1){stop();choose(i)}});
+for(const button of jumps)button.addEventListener("click",()=>{
+ stop();choose(series.findIndex(d=>d.date===button.dataset.date));
+});
+slider.addEventListener("pointerdown",stop);
+slider.addEventListener("input",()=>{stop();choose(+slider.value)});
+play.addEventListener("click",()=>{
+ if(autoplay){stop();return}
+ if(index===series.length-1)choose(0);
+ play.textContent="暂停";tip.hidden=true;
+ Q(".vdetail").setAttribute("aria-live","off");
+ autoplay=setInterval(()=>{choose(index+1,true);if(index===series.length-1)stop()},620);
+});
+view.addEventListener("click",()=>{
+ cancelAnimationFrame(flight);cancelAnimationFrame(motion);
+ tip.hidden=true;
+ goal=1-goal;
+ view.setAttribute("aria-pressed",String(!!goal));
+ const source=dim,ts=performance.now();
+ function spin(t){let u=reduced.matches?1:Math.min(1,Math.max(0,(t-ts)/340));dim=lut(source,goal,u*u*(3-2*u));if(u===1)dim=goal;render();if(u<1)flight=requestAnimationFrame(spin)}
+ flight=requestAnimationFrame(spin);
+});
+new ResizeObserver(()=>{if(Math.floor(plot.getBoundingClientRect().width)!==W){cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}}).observe(plot);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+slider.max=series.length-1;
+detail();render();
+})();
+</script>
+<p class="note text-small text-muted"><b>历史回看</b>　横纵轴是决策月末基准过去 250 日和 20 日的涨跌幅。立体视图的高度是动量排名与随后 20 个交易日涨幅的相关系数，需到标示的截止日才能算出。全图显示所有月份，播放时圆圈随决策月移动。</p>
+</main>
+</body>
+</html>
